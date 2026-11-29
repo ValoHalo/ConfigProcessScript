@@ -237,7 +237,7 @@
         {
           "url": "https://static-file-global.353355.xyz/rules/cn-additional-list-clash.yaml",
           "format": "yaml",
-          "sha256": "3aee09f66f37b7c72712bd0522685087dd80c7fec2a916067b5112d94a4684ab",
+          "sha256": "a153bb22a18b02ed31c06deba3c8ff17666d55829c51fd4d29dd06aafbe3cde2",
           "count": 44611
         },
         {
@@ -306,7 +306,7 @@
   "rulesets": {
     "ads": {
       "behavior": "domain",
-      "count": 12232,
+      "count": 12235,
       "steps": [
         {
           "op": "add",
@@ -329,7 +329,7 @@
               "format": "text"
             }
           ],
-          "count": 12234
+          "count": 12237
         },
         {
           "op": "prune-covered",
@@ -339,7 +339,7 @@
               "format": "text"
             }
           ],
-          "count": 12232,
+          "count": 12235,
           "removed": 2,
           "partialOverlap": 0
         }
@@ -361,8 +361,8 @@
           "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=plain&showintro=0&mimetype=plaintext",
           "format": "text",
           "domainMode": "suffix",
-          "sha256": "28b5ea864a004ad676e16a9b8b223e782b1d62094abac1fc1e69acbb961b5f81",
-          "count": 3566
+          "sha256": "9b6f5e01fbb4e81246051224890be142464b9b08a4f1dc8d66b1efd995dc790c",
+          "count": 3569
         },
         {
           "file": "Rules/sources/ad_add_domain.list",
@@ -393,11 +393,11 @@
       ],
       "output": {
         "path": "domain/ads.list",
-        "sha256": "e6f77e8eea0e1b617ec69f13b1bff50c19fcd062a867b9d8c8d857aff5948adc"
+        "sha256": "9ff97bedd87001a1d6c9c1d51361db7b429532f313d7a168b38f18aff6feee5b"
       },
       "mrs": {
         "path": "domain/ads.mrs",
-        "sha256": "283bfd49be7bf7f8213c7b494f6aede6815dfbcacab9e872b4ee16e706f8850f"
+        "sha256": "820c0b21c9a4e4849f397a289be6b390882b4492069b02bc4abfba16e4323528"
       }
     },
     "ai": {
@@ -451,13 +451,13 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list",
           "format": "text",
-          "sha256": "1f2572c68a862227fb87941cca982a95bbf96f066b26b138db01b3efaf979baa",
+          "sha256": "0a528dd66730c5fc980bc5d9e42401e110d55c3107aea5812fb494422e86672f",
           "count": 219
         },
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.list",
           "format": "text",
-          "sha256": "badb474003095d5ac682e3a51ee444347271612bb6ac456d249df12ee5a08104",
+          "sha256": "dbd81c2c5b7806cbc7f16598eddc9f2bf73692805ccec1f101c36b44e0c2e6c2",
           "count": 129
         }
       ],
@@ -503,7 +503,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.list",
           "format": "text",
-          "sha256": "3b05205efc8c92cebbd05e61078c9e84fa7ff5ba0c0160f485ce0559c31f919b",
+          "sha256": "72693fa709dad66fdcb8ff1e24b51665b477fa67f1f6cb48fe1f08f9529ba176",
           "count": 1668
         }
       ],
@@ -565,7 +565,7 @@
         {
           "url": "https://static-file-global.353355.xyz/rules/cn-additional-list-clash.yaml",
           "format": "yaml",
-          "sha256": "3aee09f66f37b7c72712bd0522685087dd80c7fec2a916067b5112d94a4684ab",
+          "sha256": "a153bb22a18b02ed31c06deba3c8ff17666d55829c51fd4d29dd06aafbe3cde2",
           "count": 44611
         },
         {
@@ -614,8 +614,8 @@
           "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=plain&showintro=0&mimetype=plaintext",
           "format": "text",
           "domainMode": "suffix",
-          "sha256": "28b5ea864a004ad676e16a9b8b223e782b1d62094abac1fc1e69acbb961b5f81",
-          "count": 3566
+          "sha256": "9b6f5e01fbb4e81246051224890be142464b9b08a4f1dc8d66b1efd995dc790c",
+          "count": 3569
         },
         {
           "file": "Rules/sources/ad_add_domain.list",
@@ -703,7 +703,7 @@
     },
     "direct_ip": {
       "behavior": "ipcidr",
-      "count": 10100,
+      "count": 10123,
       "steps": [
         {
           "op": "add",
@@ -745,7 +745,7 @@
               "format": "faas-ip"
             }
           ],
-          "count": 10100
+          "count": 10123
         }
       ],
       "sources": [
@@ -758,14 +758,14 @@
         {
           "url": "https://gaoyifan.github.io/china-operator-ip/china46.txt",
           "format": "text",
-          "sha256": "1e12c8fe94546d2a7b3419469ea2e300567f49ddb66a75b6ed3bac8636f6162f",
-          "count": 9684
+          "sha256": "9953180d76c6b504df80b8244db76cac1550a8ff7747e078f48ea31acbcdca87",
+          "count": 9677
         },
         {
           "url": "https://ispip.clang.cn/all_cn_ipv46.txt",
           "format": "text",
-          "sha256": "c4fbfe25dd5059f35debf3791bee3e49b6774fae6ddfe7c7e6cc1f5bbf2623d2",
-          "count": 6070
+          "sha256": "ce7ce6a63d27e0cee40c24579f8114d5dffb1465f5fc66319ae40c56738c60f3",
+          "count": 6072
         },
         {
           "url": "https://ispip.clang.cn/all_cn_apnic.txt",
@@ -788,19 +788,19 @@
         {
           "url": "https://raw.githubusercontent.com/xingpingcn/enhanced-FaaS-in-China/main/Cf.json",
           "format": "faas-ip",
-          "sha256": "e0ad4d5c9271b2fcb898fc3790893e7fd93a44678c5dcc7ea924cff19cead212",
-          "count": 8
+          "sha256": "60e8f7e641beae484bdfa273fce945a00ba51221e4f9c9f498b6cedaab98ffa8",
+          "count": 10
         },
         {
           "url": "https://raw.githubusercontent.com/xingpingcn/enhanced-FaaS-in-China/main/Netlify.json",
           "format": "faas-ip",
-          "sha256": "5e6af98d070bd09a15cbe0d799766674459fdbbf232f6b990278edacb0c145bf",
+          "sha256": "240cf4507716d91b3a286021ff5008d658fe2ef9e4f25048b5aa1a2c23b98ded",
           "count": 5
         },
         {
           "url": "https://raw.githubusercontent.com/xingpingcn/enhanced-FaaS-in-China/main/Vercel.json",
           "format": "faas-ip",
-          "sha256": "cf035f79c981942f208e93eda2d213c050b9beda92c1d7658b34ef388c9ddc8a",
+          "sha256": "4baaead778c27a04e5da5d24a62bb4ccc644b22702b4dc9b44e9236ec3c13a78",
           "count": 4
         }
       ],
@@ -820,11 +820,11 @@
       ],
       "output": {
         "path": "ipcidr/direct_ip.list",
-        "sha256": "064ca744f74c1e796e4aa652a0279d02829a58ce1800813fd2454f51bb8ae108"
+        "sha256": "e7985921915eb0c048271009400d17721028ae8e65bc89a26ca6496fd67da8d8"
       },
       "mrs": {
         "path": "ipcidr/direct_ip.mrs",
-        "sha256": "a1e96382d41966cb515cb6c257844fb9ebef4378aed5327b8b2f80dd8b6932d0"
+        "sha256": "4213af14e87fffbc6f868712d8c40b68951429a5e67b1c0cca984ee5a4fc86c7"
       }
     },
     "discord": {
@@ -965,8 +965,8 @@
           "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=plain&showintro=0&mimetype=plaintext",
           "format": "text",
           "domainMode": "suffix",
-          "sha256": "28b5ea864a004ad676e16a9b8b223e782b1d62094abac1fc1e69acbb961b5f81",
-          "count": 3566
+          "sha256": "9b6f5e01fbb4e81246051224890be142464b9b08a4f1dc8d66b1efd995dc790c",
+          "count": 3569
         },
         {
           "file": "Rules/sources/ad_add_domain.list",
@@ -1055,7 +1055,7 @@
         {
           "url": "https://static-file-global.353355.xyz/rules/cn-additional-list-clash.yaml",
           "format": "yaml",
-          "sha256": "3aee09f66f37b7c72712bd0522685087dd80c7fec2a916067b5112d94a4684ab",
+          "sha256": "a153bb22a18b02ed31c06deba3c8ff17666d55829c51fd4d29dd06aafbe3cde2",
           "count": 44611
         },
         {
@@ -1284,7 +1284,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list",
           "format": "text",
-          "sha256": "08389e23abef22bfa28d534a63df7da7803cb7bf6fc4c7b21186130d447bf486",
+          "sha256": "00dd9d0a82699850e5de5790af91bd79bbea8f30830b69c02aae07cd197a4afb",
           "count": 1079
         },
         {
@@ -1487,7 +1487,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media.list",
           "format": "text",
-          "sha256": "a27ce7c49108e0c1bdd11d6688338efc4b6ff60eb1ade18561def5d49fa007aa",
+          "sha256": "6bfc081e0a15dfe47e380e719cd9b002df2840a24d809e814352c903d417a5d8",
           "count": 1598
         },
         {
@@ -1505,7 +1505,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media-cn.list",
           "format": "text",
-          "sha256": "df0a1c2eb0a90e143aa77fb525ffaaaac338c96c741cde36f74fb6efbd731206",
+          "sha256": "a09915c3d1ba01c3c5f1ec2a77204fd12da55e385c23589ad3742c5aab9b26bd",
           "count": 461
         },
         {
@@ -1603,7 +1603,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.list",
           "format": "text",
-          "sha256": "4bdc3762567bf287d8c5dc8e0602d72891b8422d8d27c378aea460e944119c6b",
+          "sha256": "7f7a5543dd94e8eb4f039de291daa93a59ac1657bbe355bb1bcf9176aa581d6f",
           "count": 556
         }
       ],
@@ -1649,7 +1649,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.list",
           "format": "text",
-          "sha256": "1d70bc6828c22652f1d1cbe4ca350474194aa49f2171f85d6c3ca8a80f1ebbdf",
+          "sha256": "0282a823f8f887bee2fc9dd4afa0dbb8efc9b9fc4817048aad1941dfca6fdd62",
           "count": 760
         },
         {
@@ -1791,8 +1791,8 @@
           "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=plain&showintro=0&mimetype=plaintext",
           "format": "text",
           "domainMode": "suffix",
-          "sha256": "28b5ea864a004ad676e16a9b8b223e782b1d62094abac1fc1e69acbb961b5f81",
-          "count": 3566
+          "sha256": "9b6f5e01fbb4e81246051224890be142464b9b08a4f1dc8d66b1efd995dc790c",
+          "count": 3569
         },
         {
           "file": "Rules/sources/ad_add_domain.list",
@@ -1821,13 +1821,13 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list",
           "format": "text",
-          "sha256": "1f2572c68a862227fb87941cca982a95bbf96f066b26b138db01b3efaf979baa",
+          "sha256": "0a528dd66730c5fc980bc5d9e42401e110d55c3107aea5812fb494422e86672f",
           "count": 219
         },
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.list",
           "format": "text",
-          "sha256": "badb474003095d5ac682e3a51ee444347271612bb6ac456d249df12ee5a08104",
+          "sha256": "dbd81c2c5b7806cbc7f16598eddc9f2bf73692805ccec1f101c36b44e0c2e6c2",
           "count": 129
         },
         {
@@ -1839,7 +1839,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list",
           "format": "text",
-          "sha256": "08389e23abef22bfa28d534a63df7da7803cb7bf6fc4c7b21186130d447bf486",
+          "sha256": "00dd9d0a82699850e5de5790af91bd79bbea8f30830b69c02aae07cd197a4afb",
           "count": 1079
         },
         {
@@ -1863,7 +1863,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media.list",
           "format": "text",
-          "sha256": "a27ce7c49108e0c1bdd11d6688338efc4b6ff60eb1ade18561def5d49fa007aa",
+          "sha256": "6bfc081e0a15dfe47e380e719cd9b002df2840a24d809e814352c903d417a5d8",
           "count": 1598
         },
         {
@@ -1875,7 +1875,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media-cn.list",
           "format": "text",
-          "sha256": "df0a1c2eb0a90e143aa77fb525ffaaaac338c96c741cde36f74fb6efbd731206",
+          "sha256": "a09915c3d1ba01c3c5f1ec2a77204fd12da55e385c23589ad3742c5aab9b26bd",
           "count": 461
         }
       ],
@@ -2073,7 +2073,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance.list",
           "format": "text",
-          "sha256": "35083271a08f28663bc7f858f75acc5cefb9bc90baf22f58f01e4bad17a9b121",
+          "sha256": "61444a9e3f8d86543ed7fa56a19bdb0cd289b92e411d2b1e9b299dca2eb69eb1",
           "count": 663
         },
         {
@@ -2091,7 +2091,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list",
           "format": "text",
-          "sha256": "2da0401767baa31220ac3b84ba4e7c5daf210139567470e69f98b836499d7ee1",
+          "sha256": "cccfafbf6f42479341e0930e2c257dc3b99c710dd7eb3cb1c35d238587f3e890",
           "count": 241
         },
         {
