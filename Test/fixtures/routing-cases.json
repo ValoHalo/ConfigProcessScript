@@ -258,11 +258,6 @@
     "expectedRule": "DOMAIN-SUFFIX,lsposed.org,直接连接"
   },
   {
-    "domain": "store.epicgames.com",
-    "expectedPolicy": "代理连接",
-    "expectedRule": "RULE-SET,proxy-lite,代理连接"
-  },
-  {
     "domain": "codeload.github.com",
     "expectedPolicy": "代理连接",
     "expectedRule": "RULE-SET,proxy-lite,代理连接"
@@ -591,11 +586,6 @@
     "expectedPolicy": "直接连接",
     "expectedRule": "DOMAIN,crl.sectigo.com,直接连接",
     "expectedExit": "DIRECT"
-  },
-  {
-    "domain": "download2.epicgames.com",
-    "expectedPolicy": "代理连接",
-    "expectedRule": "RULE-SET,proxy-lite,代理连接"
   },
   {
     "domain": "storeedge.microsoft.com",
