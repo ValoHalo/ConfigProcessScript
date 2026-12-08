@@ -67,10 +67,10 @@ async function faasShrinkTests(parent, origin, responses) {
     assert.deepEqual(new Set(actual), new Set(normalize([...stable, candidates[0]], 'ipcidr')));
     await updateRules({ root, check: true });
   });
-  await test('ordinary sources in a mixed FaaS ruleset still reject suspicious shrink', async () => {
+  await test('severe shrink in a mixed ruleset is still rejected by the total ruleset guard', async () => {
     const before = await snapshot(generated);
     responses.set('/faas-stable', { body: stable[0] });
-    await assert.rejects(run(), /suspicious shrink in source from 20 to 1/);
+    await assert.rejects(run(), /suspicious shrink from 21 to 2/);
     assert.deepEqual(await snapshot(generated), before);
     responses.set('/faas-stable', { body: stable.join('\n') });
   });
@@ -82,9 +82,17 @@ async function faasShrinkTests(parent, origin, responses) {
     await assert.rejects(run(), /Invalid IP address/);
     assert.deepEqual(await snapshot(generated), before);
   });
-  await test('FaaS changes cannot bypass the total ruleset shrink guard', async () => {
+  await test('single source shrink within the combined ruleset threshold is allowed', async () => {
     setCandidates(candidates);
     await run();
+    responses.set('/faas-stable', { body: stable.slice(0, 12).join('\n') });
+    const result = await run();
+    assert.equal(result.changed, true);
+    assert.equal(result.manifest.rulesets.direct_ip.count, 37);
+    responses.set('/faas-stable', { body: stable.join('\n') });
+    await run();
+  });
+  await test('FaaS changes cannot bypass the total ruleset shrink guard', async () => {
     const before = await snapshot(generated);
     setCandidates(candidates.slice(0, 1));
     await assert.rejects(run(), /suspicious shrink from 45 to 21/);

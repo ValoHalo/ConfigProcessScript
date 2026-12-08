@@ -1,8 +1,9 @@
 +.agentclientprotocol.com
-+.ai.azure.com
++.ai.meta.com
 +.ai.studio
 +.aicode.googleapis.com
 +.aida.googleapis.com
++.aidemos.meta.com
 +.aisandbox-pa.googleapis.com
 +.aistudio.google.com
 +.ant.dev
@@ -14,7 +15,6 @@
 +.anythingllm.com
 +.arena.ai
 +.artificialanalysis.ai
-+.auth0.com
 +.bard.google.com
 +.cerebras.ai
 +.chat.com
@@ -40,7 +40,6 @@
 +.claudestudio.com
 +.claudeusercontent.com
 +.clawhub.ai
-+.client-api.arkoselabs.com
 +.cline.bot
 +.clipdrop.co
 +.codeium.com
@@ -83,8 +82,6 @@
 +.envato-static.com
 +.envato.com
 +.envatousercontent.com
-+.events.statsigapi.net
-+.featuregates.org
 +.flow.google
 +.flow.google.com
 +.gateway.ai.cloudflare.com
@@ -108,9 +105,6 @@
 +.hf.space
 +.host.livekit.cloud
 +.huggingface.co
-+.identrust.com
-+.intercom.io
-+.intercomcdn.com
 +.jasper.ai
 +.jetbrains.ai
 +.jules.google
@@ -122,6 +116,7 @@
 +.labstailwind.pa.googleapis.com
 +.langchain.com
 +.liveperson.net
++.llama.com
 +.lmstudio.ai
 +.lovart.ai
 +.lpsnmedia.net
@@ -155,7 +150,7 @@
 +.openai.com
 +.openai.com.cdn.cloudflare.net
 +.openai.org
-+.openaiapi-site.azureedge.net
++.openaimerge.com
 +.openart.ai
 +.openclaw.ai
 +.opencode.ai
@@ -171,6 +166,7 @@
 +.proactivebackend-pa.googleapis.com
 +.qoder.com
 +.robinfrontend-pa.googleapis.com
++.searchgpt.com
 +.sider.ai
 +.sora.com
 +.spicywriter.com
@@ -183,6 +179,7 @@
 +.tripo3d.ai
 +.turn.livekit.cloud
 +.typesafe.ai
++.vibes.ai
 +.windsurf.build
 +.windsurf.com
 +.x.ai
@@ -194,7 +191,6 @@ alkalicore-pa.clients6.google.com
 alkalimakersuite-pa.clients6.google.com
 antigravity-pa.googleapis.com
 antigravity.googleapis.com
-api.together.xyz
 appsgenaiserver-pa.clients.google.com
 appsgenaiserver-pa.clients6.google.com
 appsgenaiserver-pa.googleapis.com
@@ -213,9 +209,12 @@ http-intake.logs.us5.datadoghq.com
 notebooklm-pa.googleapis.com
 notebooklm.googleapis.com
 o1158394.ingest.us.sentry.io
+o207216.ingest.sentry.io
+o207216.ingest.us.sentry.io
 o33249.ingest.sentry.io
 o33249.ingest.us.sentry.io
 openai.qualtrics.com
+openaiapi-site.azureedge.net
 openaiassets.blob.core.windows.net
 openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
 openaicom.imgix.net
@@ -225,5 +224,4 @@ pplx-res.cloudinary.com
 production-copilot-host-westus.webpubsub.azure.com
 production-openaicom-storage.azureedge.net
 servd-anthropic-website.b-cdn.net
-sydney.bing.com
 webchannel-alkalimakersuite-pa.clients6.google.com
