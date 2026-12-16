@@ -11,6 +11,12 @@
     "expectedRule": "RULE-SET,google_ip,GOOGLE"
   },
   {
+    "ip": "104.244.42.1",
+    "expectedPolicy": "Twitter",
+    "expectedRule": "RULE-SET,twitter_ip,Twitter",
+    "expectedExit": "US 01"
+  },
+  {
     "domain": "emerald.com",
     "expectedPolicy": "直接连接",
     "expectedRule": "DOMAIN-SUFFIX,emerald.com,直接连接",
@@ -75,9 +81,69 @@
     "expectedRule": "RULE-SET,google,GOOGLE"
   },
   {
+    "domain": "drive.google.com",
+    "expectedPolicy": "GOOGLE",
+    "expectedRule": "RULE-SET,google,GOOGLE",
+    "expectedExit": "HK 01"
+  },
+  {
     "domain": "cloud.google.com",
     "expectedPolicy": "GOOGLE",
     "expectedRule": "RULE-SET,google,GOOGLE"
+  },
+  {
+    "domain": "cn.bing.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "cn.bing.net",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "cn.mm.bing.net",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "r.bing.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "th.bing.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "bj1.api.bing.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "challenges.cloudflare.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "hcaptcha.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "newassets.hcaptcha.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
   },
   {
     "domain": "gemini.google.com",
@@ -100,6 +166,90 @@
     "expectedRule": "RULE-SET,ai,AI"
   },
   {
+    "domain": "huggingface.co",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "cdn-lfs.huggingface.co",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "hf.co",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "app.hf.space",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "ollama.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "lmstudio.ai",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "comfy.org",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "comfyci.org",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "comfyregistry.org",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "anythingllm.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "themeforest.net",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "envato.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "envato-static.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "envatousercontent.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
     "domain": "login.microsoftonline.com",
     "expectedPolicy": "直接连接",
     "expectedRule": "DOMAIN,login.microsoftonline.com,直接连接"
@@ -113,6 +263,30 @@
     "domain": "learn.microsoft.com",
     "expectedPolicy": "直接连接",
     "expectedRule": "DOMAIN,learn.microsoft.com,直接连接"
+  },
+  {
+    "domain": "time.windows.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,time.windows.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "time.apple.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,time.apple.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "msftconnecttest.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,msftconnecttest.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "ipv6.msftconnecttest.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,ipv6.msftconnecttest.com,直接连接",
+    "expectedExit": "DIRECT"
   },
   {
     "domain": "onedrive.live.com",
@@ -278,11 +452,6 @@
     "expectedRule": "RULE-SET,proxy-lite,代理连接"
   },
   {
-    "domain": "hcaptcha.com",
-    "expectedPolicy": "直接连接",
-    "expectedRule": "RULE-SET,proxy@direct,直接连接"
-  },
-  {
     "domain": "telegram.org",
     "expectedPolicy": "TELEGRAM",
     "expectedRule": "RULE-SET,telegram,TELEGRAM"
@@ -424,17 +593,20 @@
   {
     "domain": "drive.usercontent.google.com",
     "expectedPolicy": "GOOGLE",
-    "expectedRule": "RULE-SET,google,GOOGLE"
+    "expectedRule": "RULE-SET,google,GOOGLE",
+    "expectedExit": "HK 01"
   },
   {
     "domain": "drive-data-export.usercontent.google.com",
     "expectedPolicy": "GOOGLE",
-    "expectedRule": "RULE-SET,google,GOOGLE"
+    "expectedRule": "RULE-SET,google,GOOGLE",
+    "expectedExit": "HK 01"
   },
   {
     "domain": "drive-data-export-eu.usercontent.google.com",
     "expectedPolicy": "GOOGLE",
-    "expectedRule": "RULE-SET,google,GOOGLE"
+    "expectedRule": "RULE-SET,google,GOOGLE",
+    "expectedExit": "HK 01"
   },
   {
     "domain": "youtubei.googleapis.com",
@@ -494,6 +666,42 @@
     "expectedPolicy": "直接连接",
     "expectedRule": "DOMAIN,developer.download.nvidia.com,直接连接",
     "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "download.nvidia.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,download.nvidia.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "cn.download.nvidia.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,cn.download.nvidia.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "international.download.nvidia.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,international.download.nvidia.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "child.download.nvidia.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "assets1.xboxlive.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
+  },
+  {
+    "domain": "xvcf1.xboxlive.com",
+    "expectedPolicy": "代理连接",
+    "expectedRule": "RULE-SET,proxy-lite,代理连接",
+    "expectedExit": "US 01"
   },
   {
     "domain": "download.sysinternals.com",
@@ -659,6 +867,24 @@
     "expectedExit": "DIRECT"
   },
   {
+    "domain": "st.dl.pinyuncloud.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,st.dl.pinyuncloud.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "steampipe-kr.akamaized.net",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,steampipe-kr.akamaized.net,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "steampipe-partner.akamaized.net",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN,steampipe-partner.akamaized.net,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
     "domain": "test.steamserver.net",
     "expectedPolicy": "直接连接",
     "expectedRule": "DOMAIN-SUFFIX,steamserver.net,直接连接",
@@ -668,5 +894,47 @@
     "domain": "dlandroid.rcv.sandai.net",
     "expectedPolicy": "PikPak",
     "expectedRule": "RULE-SET,pikpak-extra,PikPak"
+  },
+  {
+    "domain": "www.adobe.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,adobe.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "auth.services.adobe.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,adobe.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "cc-api-data.adobe.io",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,adobe.io,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "use.typekit.net",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,typekit.net,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "cdnsciencepub.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,cdnsciencepub.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "www.emeraldinsight.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,emeraldinsight.com,直接连接",
+    "expectedExit": "DIRECT"
+  },
+  {
+    "domain": "www.engineeringvillage.com",
+    "expectedPolicy": "直接连接",
+    "expectedRule": "DOMAIN-SUFFIX,engineeringvillage.com,直接连接",
+    "expectedExit": "DIRECT"
   }
 ]

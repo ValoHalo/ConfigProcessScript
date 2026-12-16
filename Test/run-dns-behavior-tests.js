@@ -87,12 +87,13 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
   const directory = path.join(parentDirectory, mode + (followsServices ? '' : '-general-dns'));
   fs.mkdirSync(directory, { recursive: true });
   const nodeDomain = 'private-node.example.test';
-  // Only v.recipes can answer these names. This proves it really participates,
-  // regardless of which concurrent resolver would otherwise win the race.
-  const generalOnlyNames = ['ordinary.personal-dns-fixture.com', 'deb.debian.org', '114bank.co.jp'];
+  const domestic = ['dns.alidns.com', 'doh.pub'];
+  const foreign = ['cloudflare-dns.com', 'dns.google'];
+  // Require a usable answer from each resolver even when the other one fails.
+  const onlyResolver = new Map([['ordinary.personal-dns-fixture.com', foreign[0]], ['deb.debian.org', foreign[1]]]);
   const fx = await fixtures({
     dnsAddress: name => name === nodeDomain ? '127.0.0.1' : name === 'dns.msftncsi.com' ? '131.107.255.255' : '203.0.113.7',
-    dnsStatus: ({ name, resolver }) => generalOnlyNames.includes(name) && resolver !== 'v.recipes' ? 503 : 200,
+    dnsStatus: ({ name, resolver }) => onlyResolver.has(name) && resolver !== onlyResolver.get(name) ? 503 : 200,
   });
   const subscription = fx.subscription();
   subscription.proxies[0].server = nodeDomain;
@@ -103,6 +104,17 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
   const configPath = path.join(directory, 'config.yaml');
   try {
     const config = buildConfig(subscription, mode, options);
+    check('Public DoH uses only Cloudflare and Google without preferring H3', () => {
+      assert.equal(config.dns['prefer-h3'], false);
+      assert.deepEqual(config.dns.nameserver.map(address => new URL(address).hostname), foreign);
+      assert.doesNotMatch(JSON.stringify(config.dns), /v\.recipes|dns\.quad9\.net/);
+    });
+    check('Personal direct domains bypass sniffing and FCM keeps real IPs', () => {
+      assert(config.sniffer['skip-domain'].includes('rule-set:personal-direct'));
+      assert(config.dns['fake-ip-filter'].includes('RULE-SET,googlefcm,real-ip'));
+      assert(!config.dns['fake-ip-filter'].includes('RULE-SET,googlefcm,fake-ip'));
+      if (followsServices) assert.deepEqual(config.dns['nameserver-policy']['rule-set:googlefcm'], config.dns['direct-nameserver']);
+    });
     const dnsPort = await freePort(), controlPort = await freePort(), secret = crypto.randomUUID();
     const call = controller(controlPort, secret);
     // Use every checked-in MRS file in the real decoder. Inline personal sets
@@ -144,7 +156,7 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
     for (const key of ['nameserver-policy', 'proxy-server-nameserver-policy']) {
       if (config.dns[key]) config.dns[key] = Object.fromEntries(Object.entries(config.dns[key]).map(([name, values]) => [name, mapResolvers(values)]));
     }
-    Object.assign(config.dns, { listen: '127.0.0.1:' + dnsPort, ipv6: false, 'prefer-h3': false, 'default-nameserver': ['127.0.0.1:' + fx.udpPort], 'use-system-hosts': false });
+    Object.assign(config.dns, { listen: '127.0.0.1:' + dnsPort, ipv6: false, 'default-nameserver': ['127.0.0.1:' + fx.udpPort], 'use-system-hosts': false });
     fs.writeFileSync(configPath, YAML.stringify(config));
     child = spawn(binary, ['-d', directory, '-f', configPath], { windowsHide: true, env: cleanProxyEnvironment(), stdio: ['ignore', 'pipe', 'pipe'] });
     let launchError;
@@ -172,7 +184,15 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
     check('EHentai retains the US default group', () => assert.equal(ehentaiGroup.now, '美国'));
     for (const [group, name] of Object.entries({ PikPak: '美国', GOOGLE: '日本', Media: '美国' })) await call('/proxies/' + encodeURIComponent(group), 'PUT', { name });
 
+    const directHosts = ['download.nvidia.com', 'cn.download.nvidia.com', 'international.download.nvidia.com',
+      'st.dl.pinyuncloud.com', 'steampipe-kr.akamaized.net', 'steampipe-partner.akamaized.net',
+      'time.windows.com', 'time.apple.com', 'msftconnecttest.com', 'ipv6.msftconnecttest.com'];
+    const proxyHosts = ['child.download.nvidia.com', 'assets1.xboxlive.com', 'xvcf1.xboxlive.com', 'huggingface.co',
+      'ollama.com', 'challenges.cloudflare.com', 'newassets.hcaptcha.com', 'cn.bing.com', 'cn.bing.net',
+      'cn.mm.bing.net', 'r.bing.com', 'th.bing.com', 'bj1.api.bing.com'];
     const fakeCases = [
+      ...directHosts.map(name => [name, false, 'Personal direct host gets a real IP: ' + name]),
+      ...proxyHosts.map(name => [name, true, 'General proxy host gets a fake IP: ' + name]),
       ['learn.microsoft.com', false, 'Personal exact direct rule receives a real IP'],
       ['child.learn.microsoft.com', true, 'Child domain stays outside exact direct rule'],
       ['www.nature.com', false, 'Personal suffix direct rule receives a real IP'],
@@ -219,47 +239,46 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
       checks.push('Real DNS path: ' + name + ' -> ' + expectedRoute);
       return records;
     }
-    const domestic = ['dns.alidns.com', 'doh.pub'];
-    const foreign = ['cloudflare-dns.com', 'dns.google', 'dns.quad9.net'];
-    const general = [...foreign, 'v.recipes'];
-    for (const name of generalOnlyNames) {
-      const records = await realQuery(name, 'HK 01', general);
-      check('v.recipes provides the usable general DNS answer: ' + name, () => assert(records.some(record => record.resolver === 'v.recipes' && record.route === 'HK 01')));
+    for (const [name, resolver] of onlyResolver) {
+      const records = await realQuery(name, 'HK 01', foreign);
+      check('General DNS gets an answer from ' + resolver, () => assert(records.some(record => record.resolver === resolver)));
     }
+    for (const name of directHosts) await realQuery(name, 'DIRECT', domestic);
+    for (const name of proxyHosts) await realQuery(name, 'HK 01', foreign);
     await call('/proxies/' + encodeURIComponent('代理DNS'), 'PUT', { name: '日本' });
     fx.origin.closeConnections();
     await delay(30);
-    const changedRoute = await realQuery(generalOnlyNames[0], 'JP 01', general);
-    check('v.recipes follows the selected proxy DNS region', () => assert(changedRoute.some(record => record.resolver === 'v.recipes' && record.route === 'JP 01')));
+    await realQuery('114bank.co.jp', 'JP 01', foreign);
     await call('/proxies/' + encodeURIComponent('代理DNS'), 'PUT', { name: '代理连接' });
     fx.origin.closeConnections();
     await delay(30);
+    await realQuery('mtalk.google.com', 'DIRECT', domestic);
+    await call('/proxies/' + encodeURIComponent('FCM'), 'PUT', { name: '代理连接' });
+    fx.origin.closeConnections();
+    await delay(30);
+    await realQuery('mtalk.google.com', 'DIRECT', domestic);
+    await realQuery('alt1-mtalk.google.com', 'DIRECT', domestic);
     if (!followsServices) {
-      // With service following disabled, these names intentionally use the
-      // general resolver pool. v.recipes stays active without a separate switch.
       await call('/proxies/' + encodeURIComponent('代理连接'), 'PUT', { name: 'US 01' });
       fx.origin.closeConnections();
       await delay(30);
       await realQuery('my.kaspersky.com', 'DIRECT', domestic);
-      await realQuery('chatgpt.com', 'US 01', general);
-      await realQuery('www.dlsite.com', 'US 01', general);
-      await realQuery('www.youtube.com', 'US 01', general);
+      await realQuery('chatgpt.com', 'US 01', foreign);
+      await realQuery('www.dlsite.com', 'US 01', foreign);
+      await realQuery('www.youtube.com', 'US 01', foreign);
     } else {
       for (const domain of ['learn.microsoft.com', 'www.nature.com', 'cdn.steamcontent.com', 'www.apple.com']) await realQuery(domain, 'DIRECT', domestic);
-      for (const domain of ['child.learn.microsoft.com', 'store.steampowered.com', 'apple.com']) await realQuery(domain, 'HK 01', general);
+      for (const domain of ['child.learn.microsoft.com', 'store.steampowered.com', 'apple.com']) await realQuery(domain, 'HK 01', foreign);
       for (const domain of ['chatgpt.com', 'copilot.microsoft.com']) await realQuery(domain, 'US 01', foreign);
       await realQuery('www.dlsite.com', 'JP 01', foreign);
       for (const domain of ['www.youtube.com', 'youtubei.googleapis.com', 'netflix.com']) await realQuery(domain, 'US 01', foreign);
       for (const domain of ['mypikpak.com', 'o4504926511693824.ingest.sentry.io']) await realQuery(domain, 'US 01', foreign);
-      await realQuery('mtalk.google.com', 'DIRECT', domestic);
       await realQuery('exhentai.org', 'US 01', foreign);
-      await realQuery('drive.usercontent.google.com', 'JP 01', foreign);
-      await call('/proxies/' + encodeURIComponent('FCM'), 'PUT', { name: '代理连接' });
+      for (const domain of ['drive.google.com', 'drive.usercontent.google.com', 'drive-data-export.usercontent.google.com']) await realQuery(domain, 'JP 01', foreign);
       await call('/proxies/' + encodeURIComponent('EHentai'), 'PUT', { name: '日本' });
       await call('/proxies/' + encodeURIComponent('Media'), 'PUT', { name: '代理连接' });
       fx.origin.closeConnections();
       await delay(30);
-      await realQuery('mtalk.google.com', 'HK 01', domestic);
       await realQuery('exhentai.org', 'JP 01', foreign);
       for (const domain of ['www.youtube.com', 'netflix.com']) await realQuery(domain, 'HK 01', foreign);
     }
@@ -270,22 +289,19 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
       assert.equal(adAnswer.Status, 3);
       assert(!fx.seen.slice(beforeAd).some(record => record.kind === 'dns' && record.name === adDomain));
     });
-    const publicRecords = fx.seen.filter(record => record.kind === 'dns' && [...domestic, ...general].includes(record.resolver));
+    const publicRecords = fx.seen.filter(record => record.kind === 'dns' && [...domestic, ...foreign].includes(record.resolver));
     check('All selected public resolvers receive actual DNS wire queries', () => {
-      for (const resolver of [...domestic, ...general]) assert(publicRecords.some(record => record.resolver === resolver), resolver);
+      for (const resolver of [...domestic, ...foreign]) assert(publicRecords.some(record => record.resolver === resolver), resolver);
     });
     if (mode === 'resolver-default') {
       check('Default public DNS sends no forced ECS on the wire', () => assert(publicRecords.length && publicRecords.every(record => record.ecs.length === 0)));
     } else {
-      for (const [resolver, subnet] of [['dns.google', '8.8.8.0'], ['dns.quad9.net', '9.9.9.0']]) {
-        const records = publicRecords.filter(record => record.resolver === resolver);
-        check('Upstream ECS on wire: ' + resolver, () => {
-          assert(records.length, resolver + ' must be exercised');
-          assert(records.every(record => record.ecs.some(ecs => ecs.family === 1 && ecs.prefix === 24 && ecs.address === subnet)), JSON.stringify(records));
-        });
-      }
-      check('Cloudflare and v.recipes do not inherit unrelated public ECS', () => {
-        const records = publicRecords.filter(record => ['cloudflare-dns.com', 'v.recipes'].includes(record.resolver));
+      check('Upstream ECS on wire: dns.google', () => {
+        const records = publicRecords.filter(record => record.resolver === 'dns.google');
+        assert(records.length && records.every(record => record.ecs.some(ecs => ecs.family === 1 && ecs.prefix === 24 && ecs.address === '8.8.8.0')), JSON.stringify(records));
+      });
+      check('Cloudflare does not inherit unrelated public ECS', () => {
+        const records = publicRecords.filter(record => record.resolver === 'cloudflare-dns.com');
         assert(records.length && records.every(record => record.ecs.length === 0));
       });
     }
@@ -293,7 +309,7 @@ async function runCase(binary, mode, parentDirectory, options = {}) {
     check('Private node DNS stays direct and preserves its own ECS on the wire', () => {
       assert(privateRecords.length, 'Private node must actually resolve before proxy connect');
       assert(privateRecords.every(record => record.route === 'DIRECT' && record.ecs.some(ecs => ecs.family === 1 && ecs.prefix === 24 && ecs.address === '192.0.2.0')));
-      assert(!fx.seen.some(record => record.kind === 'dns' && record.name === nodeDomain && general.includes(record.resolver)), 'General resolvers must not receive private node DNS');
+      assert(!fx.seen.some(record => record.kind === 'dns' && record.name === nodeDomain && [...domestic, ...foreign].includes(record.resolver)), 'Public resolvers must not receive private node DNS');
     });
     return { mode, options, passed: true, checks };
   } catch (error) {

@@ -23,7 +23,7 @@ function bettboxOptions(settings, applications) {
   options.push(
     ['DLsite', settings.dlsite.enabled, 'DLsite 独立分流，默认日本'],
     ['AI固定出口', settings.ai.enabled, 'AI 默认按' + settings.ai.regions.join('、') + '的顺序选用已有地区分组，也可手选节点；没有对应分组时跟随代理连接'],
-    ['DNS跟随服务', true, '应用域名解析跟随该应用选择的出口'],
+    ['DNS跟随服务', true, '应用域名解析跟随所选出口，FCM 始终用直连 DNS'],
   );
   if (new Set(options.map(([key]) => key)).size !== options.length) throw new Error('Duplicate Bettbox option name');
   const lines = options.map(([key, value, description]) => {
@@ -45,6 +45,10 @@ function generate(projectRoot = root) {
   for (const app of applications) {
     if (!app || typeof app.name !== 'string' || !app.name || /[,#&\r\n]/.test(app.name) || typeof app.enabled !== 'boolean' || typeof app.defaultGroup !== 'string' || !/^[a-z0-9_-]+$/.test(app.domain)) throw new Error('Invalid application group definition');
   }
+  const { maxAutoRate, lowRateMax, urlTestTolerance } = settings.nodeGroups || {};
+  if (!Number.isFinite(maxAutoRate) || maxAutoRate <= 0) throw new Error('Invalid nodeGroups.maxAutoRate');
+  if (!Number.isFinite(lowRateMax) || lowRateMax < 0 || lowRateMax > maxAutoRate) throw new Error('Invalid nodeGroups.lowRateMax');
+  if (!Number.isInteger(urlTestTolerance) || urlTestTolerance < 0 || urlTestTolerance > 65535) throw new Error('Invalid nodeGroups.urlTestTolerance');
   if (settings.dns?.ecsMode && !['resolver-default', 'upstream'].includes(settings.dns.ecsMode)) throw new Error('Invalid DNS ECS mode');
   for (const key of ['direct', 'proxy', 'general']) {
     const resolvers = settings.dns?.[key];

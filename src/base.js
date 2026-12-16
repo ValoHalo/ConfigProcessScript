@@ -4,12 +4,11 @@
 function buildBaseConfig(config) {
   const subscriptionProxies = config.proxies || [];
   const optionalProviders = new Set([
-    'dlsite', 'download', 'safe', 'steam', 'apple', 'meta', 'line', 'facebook_ip',
+    'dlsite', 'steam', 'apple', 'meta', 'line', 'facebook_ip',
     ...applicationGroups.flatMap(app => [app.domain, app.ip, app.baseIp].filter(Boolean)),
   ]);
   const directDns = publicDnsResolvers(personalSettings.dns.direct, '直接连接', personalSettings.dns.ecsMode);
   const proxyDns = publicDnsResolvers(personalSettings.dns.proxy, '代理DNS', personalSettings.dns.ecsMode);
-  const fallAnchor = { "type": "fallback", "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true };
   const dlAnchor = { "type": "select", "proxies": ["代理连接", "直接连接", "最低延迟", "故障转移"], "include-all-providers": true, "empty-fallback": "REJECT" };
   const originDns = config.dns || {};
   const appendDirectTag = (val) => { if (typeof val === 'string') { return val.split('#')[0] + '#直接连接'; } return val; };
@@ -25,11 +24,9 @@ function buildBaseConfig(config) {
     "dns.alidns.com": ["223.5.5.5", "223.6.6.6", "2400:3200::1", "2400:3200:baba::1"],
     "doh.pub": ["120.53.53.53", "1.12.12.12"],
     "dns.google": ["8.8.8.8", "8.8.4.4", "2001:4860:4860::8888", "2001:4860:4860::8844"],
-    "dns.quad9.net": ["9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9"],
     "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001"],
     "services.googleapis.cn": "services.googleapis.com",
-    "google.cn": "google.com",
-    "cn.bing.com": "global.bing.com"
+    "google.cn": "google.com"
   };
   const finalHosts = { ...originHosts, ...defaultHosts };
   return {
@@ -73,7 +70,7 @@ function buildBaseConfig(config) {
       "cache-algorithm": "arc",
       "use-hosts": true,
       "use-system-hosts": false,
-      "prefer-h3": true,
+      "prefer-h3": false,
       "respect-rules": false,
       "enhanced-mode": "fake-ip",
       "fake-ip-range": "198.18.0.0/15",
@@ -142,8 +139,8 @@ function buildBaseConfig(config) {
       { "name": "AI", ...dlAnchor },
       { "name": "GOOGLE", ...dlAnchor },
       { "name": "Media", ...dlAnchor },
-      { "name": "最低延迟", "type": "url-test", "tolerance": 30, "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true },
-      { "name": "故障转移", ...fallAnchor, "filter": "(?i)🇭🇰|香港|\\bHK\\b|\\bhongkong\\b|\\bhong\\s?kong\\b|🇸🇬|新加坡|狮城|\\bSG\\b|\\bsingapore\\b|🇯🇵|日本|\\bJP\\b|\\bjapan\\b|🇺🇸|美国|\\bUS\\b|\\bunitedstates\\b|\\bunited\\s?states\\b" },
+      { "name": "最低延迟", "type": "url-test", "tolerance": personalSettings.nodeGroups.urlTestTolerance, "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true },
+      { "name": "故障转移", "type": "fallback", "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true },
       { "name": "GLOBAL", "type": "select", "proxies": ["最低延迟", "故障转移", "代理连接", "直接连接", "代理DNS", "TELEGRAM", "AI", "GOOGLE", "Media"], "include-all-providers": true, "hidden": true }
     ]
   };

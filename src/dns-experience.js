@@ -3,7 +3,6 @@
 function publicDnsResolvers(addresses, group, ecsMode) {
   const upstreamEcs = {
     'https://dns.google/dns-query': '8.8.8.8/24',
-    'https://dns.quad9.net/dns-query': '9.9.9.9/24',
   };
   return addresses.map(address => {
     let routed = personalDnsThroughGroup(address, group);
@@ -16,6 +15,7 @@ function publicDnsResolvers(addresses, group, ecsMode) {
 // General resolvers keep their explicitly configured route. Application and
 // node-specific DNS policies have already been built and remain independent.
 function configureGeneralDns(config, addresses) {
+  if (!addresses.length) return;
   const extra = addresses.map(address => {
     const selector = (address.split('#')[1] || '').split('&').find(part => part && !part.includes('='));
     return personalDnsThroughGroup(address, !selector || selector === 'DIRECT' ? '直接连接' : selector);
@@ -59,6 +59,7 @@ function patchDnsExperience(config, lists, options) {
   const providers = config['rule-providers'];
   if (providers['personal-direct']) throw new Error('个人 DNS 规则集与基础配置重名');
   providers['personal-direct'] = { type: 'inline', behavior: 'domain', payload: payload([...lists.downloads, ...lists.onedrive, ...lists['microsoft-direct'], ...lists['extra-direct'], ...lists['academic-direct']]) };
+  config.sniffer['skip-domain'].push('rule-set:personal-direct');
   const filterIndex = dns['fake-ip-filter'].indexOf('RULE-SET,ads,fake-ip');
   if (dns['fake-ip-filter-mode'] !== 'rule' || filterIndex < 0) throw new Error('基础配置的 Fake-IP 规则不支持个人 DNS 分类');
   dns['fake-ip-filter'].splice(filterIndex + 1, 0, 'RULE-SET,personal-direct,real-ip');

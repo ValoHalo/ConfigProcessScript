@@ -62,8 +62,9 @@ function configureApplicationDns(config, enabled, followServices) {
   for (const [key, value] of Object.entries(dns['nameserver-policy'])) {
     if (key === 'rule-set:proxy@direct') {
       for (const app of enabled) {
-        const resolvers = app.name === 'FCM' ? dns['direct-nameserver'] : dns.nameserver;
-        for (const id of appDomainSets(app)) policies['rule-set:' + id] = through(resolvers, app.name);
+        for (const id of appDomainSets(app)) {
+          policies['rule-set:' + id] = app.name === 'FCM' ? [...dns['direct-nameserver']] : through(dns.nameserver, app.name);
+        }
       }
       appsInserted = true;
       policies[key] = value;

@@ -13,6 +13,11 @@ function personalNodeFilter(names) {
 }
 
 function configurePersonalNodeGroups(config, reservedGroupNames = []) {
+  const { maxAutoRate, lowRateMax, urlTestTolerance } = personalSettings.nodeGroups;
+  function isAutoEligible(name) {
+    const rate = personalNodeRate(name);
+    return rate !== null ? rate <= maxAutoRate : !/高倍/i.test(name);
+  }
   const definitions = [
     ['香港', /🇭🇰|香港|(?<![A-Za-z])HKG?(?![A-Za-z])|hong\s*kong/i],
     ['日本', /🇯🇵|日本|东京|大阪|京都|(?<![A-Za-z])JPN?(?![A-Za-z])|japan/i],
@@ -36,8 +41,8 @@ function configurePersonalNodeGroups(config, reservedGroupNames = []) {
   const low = [], high = [];
   for (const proxy of nodes) {
     const rate = personalNodeRate(proxy.name);
-    if (rate !== null ? rate <= 0.5 : /低倍|免费|(?<![A-Za-z])free(?![A-Za-z])/i.test(proxy.name)) low.push(proxy.name);
-    if (rate !== null && rate >= 2) high.push(proxy.name);
+    if (rate !== null ? rate <= lowRateMax : /低倍|免费|(?<![A-Za-z])free(?![A-Za-z])/i.test(proxy.name)) low.push(proxy.name);
+    if (rate !== null ? rate > maxAutoRate : /高倍/i.test(proxy.name)) high.push(proxy.name);
   }
   const original = config['proxy-groups'];
   const reserved = new Set([
@@ -55,18 +60,32 @@ function configurePersonalNodeGroups(config, reservedGroupNames = []) {
   };
   const automatic = original.find(group => group.name === '最低延迟');
   if (!automatic) throw new Error('基础配置缺少最低延迟模板');
+  const fallback = original.find(group => group.name === '故障转移');
+  const names = nodes.map(proxy => proxy.name);
+  const autoEligible = names.filter(isAutoEligible);
+  const preferred = new Set(['香港', '新加坡', '日本', '美国', '台湾'].flatMap(region => regions[region]));
+  const preferredAuto = autoEligible.filter(name => preferred.has(name));
+  function restrictTo(group, candidates) {
+    if (!candidates.length) return;
+    group.use = ['节点'];
+    group.filter = personalNodeFilter(candidates);
+    delete group['include-all-providers'];
+    delete group['include-all'];
+  }
+  const globalNames = autoEligible.length ? autoEligible : names;
+  restrictTo(automatic, globalNames);
+  restrictTo(fallback, preferredAuto.length ? preferredAuto : preferred.size ? names.filter(name => preferred.has(name)) : globalNames);
   const health = provider['health-check'] || {};
   const generated = [], parents = [], buckets = [], regionGroups = Object.create(null);
   function createBucket(label, names, kind) {
     names = [...new Set(names)];
     if (!names.length) return null;
     const parent = allocate(label), auto = allocate(parent + '|最低延迟');
-    const common = { use: ['节点'], filter: personalNodeFilter(names), 'empty-fallback': 'REJECT', hidden: true };
-    const autoGroup = { ...automatic, ...common, name: auto };
-    delete autoGroup['include-all-providers'];
-    delete autoGroup['include-all'];
+    const autoNames = kind === 'multiplier' ? names : names.filter(isAutoEligible);
+    const autoGroup = { ...automatic, name: auto, lazy: true, tolerance: urlTestTolerance };
+    restrictTo(autoGroup, autoNames.length ? autoNames : names);
     delete autoGroup.proxies;
-    for (const field of ['url', 'interval', 'timeout', 'expected-status', 'lazy', 'max-failed-times']) {
+    for (const field of ['url', 'interval', 'timeout', 'expected-status', 'max-failed-times']) {
       if (health[field] !== undefined) autoGroup[field] = health[field];
     }
     generated.push({ name: parent, type: 'select', proxies: [auto], use: ['节点'], filter: personalNodeFilter([auto, ...names]), 'default-selected': auto }, autoGroup);

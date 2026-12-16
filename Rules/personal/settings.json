@@ -15,6 +15,11 @@
     "dlsite": true
   },
   "preserveClientSettings": true,
+  "nodeGroups": {
+    "maxAutoRate": 1,
+    "lowRateMax": 0.5,
+    "urlTestTolerance": 60
+  },
   "dns": {
     "ecsMode": "resolver-default",
     "directRules": true,
@@ -24,11 +29,8 @@
     ],
     "proxy": [
       "https://cloudflare-dns.com/dns-query",
-      "https://dns.google/dns-query",
-      "https://dns.quad9.net/dns-query"
+      "https://dns.google/dns-query"
     ],
-    "general": [
-      "https://v.recipes/dns-cn#代理DNS"
-    ]
+    "general": []
   }
 }

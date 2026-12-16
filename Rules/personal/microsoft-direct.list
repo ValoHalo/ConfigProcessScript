@@ -27,9 +27,11 @@ DOMAIN,registry.npmjs.org
 DOMAIN,www.powershellgallery.com
 DOMAIN,dot.net
 DOMAIN,builds.dotnet.microsoft.com
-DOMAIN,www.msftconnecttest.com
-DOMAIN,www.msftncsi.com
 # Windows 联网检测会核对 DNS 答案，需要返回真实地址。
+DOMAIN,msftconnecttest.com
+DOMAIN,www.msftconnecttest.com
+DOMAIN,ipv6.msftconnecttest.com
+DOMAIN,www.msftncsi.com
 DOMAIN,dns.msftncsi.com
 DOMAIN,www.xbox.com
 

@@ -262,6 +262,49 @@ async function recipeTests(parent, origin, responses) {
 }
 
 async function main() {
+  const project = path.resolve(__dirname, '..');
+  const published = path.join(project, 'Rules/generated');
+  await test('checked-in recipes, local inputs, generated lists and MRS hashes match the publication', async () => {
+    const { manifest } = await updateRules({ root: project, check: true });
+    for (const behavior of ['domain', 'ipcidr']) {
+      const expected = Object.entries(manifest.rulesets).filter(([, rule]) => rule.behavior === behavior)
+        .flatMap(([id]) => [id + '.list', id + '.mrs']);
+      assert.deepEqual((await fs.readdir(path.join(published, behavior))).sort(), expected.sort());
+    }
+    for (const id of ['safe', 'download', 'safe_ip']) {
+      assert.equal(manifest.rulesets[id], undefined);
+      for (const op of ['add', 'remove']) await assert.rejects(fs.access(path.join(project, 'Rules/overrides', id + '.' + op + '.list')), { code: 'ENOENT' });
+    }
+    for (const id of ['safe', 'download']) await assert.rejects(fs.access(path.join(project, 'Rules/sources', id + '_domain.list')), { code: 'ENOENT' });
+    const twitter = manifest.rulesets.twitter_ip;
+    assert.equal(twitter.behavior, 'ipcidr');
+    assert.match(twitter.sources[0].url, /\/geoip\/twitter\.list$/);
+    for (const op of ['add', 'remove']) assert.equal(twitter[op][0].path, 'Rules/overrides/twitter_ip.' + op + '.list');
+    for (const [id, rule] of Object.entries(manifest.rulesets)) {
+      assert(rule.mrs, id + ': missing MRS record');
+      for (const entry of [...rule.add, ...rule.remove]) {
+        const body = await fs.readFile(path.join(project, entry.path));
+        assert.equal(entry.count, parseEntries(body, 'text', rule.behavior, entry.path, true).length, entry.path);
+      }
+    }
+  });
+  await test('AI downloads, design sites, challenge hosts and international Bing resolve through proxy-lite', async () => {
+    const domains = async file => parseEntries(await fs.readFile(path.join(project, 'Rules', file)), 'text', 'domain', file);
+    const proxy = await domains('generated/domain/proxy-lite.list');
+    const ai = await domains('generated/domain/ai.list');
+    const direct = await domains('generated/domain/proxy@direct.list');
+    const source = await domains('sources/proxy@direct_domain.list');
+    const aiRemoved = await domains('overrides/ai.remove.list');
+    const bing = await domains('overrides/proxy@direct.remove.list');
+    const challenges = ['challenges.cloudflare.com', '+.hcaptcha.com'];
+    for (const entry of challenges) assert(!source.includes(entry), entry);
+    for (const entry of ['+.huggingface.co', '+.hf.co', '+.hf.space', '+.ollama.com', '+.lmstudio.ai', '+.comfy.org', '+.comfyci.org',
+      '+.comfyregistry.org', '+.anythingllm.com', '+.themeforest.net', '+.envato.com', '+.envato-static.com', '+.envatousercontent.com']) assert(aiRemoved.includes(entry), entry);
+    for (const entry of ['+.cn.bing.com', '+.cn.bing.net', '+.cn.mm.bing.net', '+.r.bing.com', '+.th.bing.com', 'bj1.api.bing.com']) assert(bing.includes(entry), entry);
+    const moved = [...aiRemoved, ...bing, ...challenges];
+    assert.deepEqual(pruneCovered(moved, proxy, 'domain').entries, []);
+    assert.equal(pruneCovered(moved, [...ai, ...direct], 'domain').diagnostics.removed, 0);
+  });
   await test('exact, suffix and single-label wildcard domain semantics remain distinct', () => {
     assert.deepEqual(mergeEntries(normalize(['EXAMPLE.com.', '*.example.com', 'foo.example.com', 'deep.foo.example.com']), [], 'domain'), ['*.example.com', 'deep.foo.example.com', 'example.com']);
     assert.deepEqual(mergeEntries(normalize(['+.example.com', '*.example.com', 'example.com', 'foo.example.com', '+.foo.example.com', 'unrelated.test']), [], 'domain'), ['+.example.com', 'unrelated.test']);

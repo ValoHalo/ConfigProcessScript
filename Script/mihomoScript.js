@@ -10,7 +10,7 @@ const ruleOptionsEnable = {
   EHentai: true, // EHentai 独立分流
   DLsite: true, // DLsite 独立分流，默认日本
   AI固定出口: true, // AI 默认按美国、日本的顺序选用已有地区分组，也可手选节点；没有对应分组时跟随代理连接
-  DNS跟随服务: true, // 应用域名解析跟随该应用选择的出口
+  DNS跟随服务: true, // 应用域名解析跟随所选出口，FCM 始终用直连 DNS
 };
 
 const ruleProviderDefinitions = {
@@ -85,15 +85,6 @@ const ruleProviderDefinitions = {
     "format": "mrs",
     "path": "./rules/personal-dnsmasq-china-lite.mrs",
     "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/domain/dnsmasq-china-lite.mrs"
-  },
-  "download": {
-    "type": "http",
-    "interval": 86400,
-    "proxy": "代理连接",
-    "behavior": "domain",
-    "format": "mrs",
-    "path": "./rules/personal-download.mrs",
-    "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/domain/download.mrs"
   },
   "ehentai": {
     "type": "http",
@@ -203,24 +194,6 @@ const ruleProviderDefinitions = {
     "path": "./rules/personal-proxy@direct.mrs",
     "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/domain/proxy@direct.mrs"
   },
-  "safe": {
-    "type": "http",
-    "interval": 86400,
-    "proxy": "代理连接",
-    "behavior": "domain",
-    "format": "mrs",
-    "path": "./rules/personal-safe.mrs",
-    "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/domain/safe.mrs"
-  },
-  "safe_ip": {
-    "type": "http",
-    "interval": 86400,
-    "proxy": "代理连接",
-    "behavior": "ipcidr",
-    "format": "mrs",
-    "path": "./rules/personal-safe_ip.mrs",
-    "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/ipcidr/safe_ip.mrs"
-  },
   "steam": {
     "type": "http",
     "interval": 86400,
@@ -256,6 +229,15 @@ const ruleProviderDefinitions = {
     "format": "mrs",
     "path": "./rules/personal-twitter.mrs",
     "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/domain/twitter.mrs"
+  },
+  "twitter_ip": {
+    "type": "http",
+    "interval": 86400,
+    "proxy": "代理连接",
+    "behavior": "ipcidr",
+    "format": "mrs",
+    "path": "./rules/personal-twitter_ip.mrs",
+    "url": "https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Rules/generated/ipcidr/twitter_ip.mrs"
   },
   "youtube": {
     "type": "http",
@@ -298,7 +280,7 @@ const applicationGroups = [
   {
     "name": "Twitter",
     "domain": "twitter",
-    "baseIp": "safe_ip",
+    "baseIp": "twitter_ip",
     "defaultGroup": "代理连接",
     "enabled": true
   },
@@ -330,12 +312,11 @@ const applicationGroups = [
 function buildBaseConfig(config) {
   const subscriptionProxies = config.proxies || [];
   const optionalProviders = new Set([
-    'dlsite', 'download', 'safe', 'steam', 'apple', 'meta', 'line', 'facebook_ip',
+    'dlsite', 'steam', 'apple', 'meta', 'line', 'facebook_ip',
     ...applicationGroups.flatMap(app => [app.domain, app.ip, app.baseIp].filter(Boolean)),
   ]);
   const directDns = publicDnsResolvers(personalSettings.dns.direct, '直接连接', personalSettings.dns.ecsMode);
   const proxyDns = publicDnsResolvers(personalSettings.dns.proxy, '代理DNS', personalSettings.dns.ecsMode);
-  const fallAnchor = { "type": "fallback", "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true };
   const dlAnchor = { "type": "select", "proxies": ["代理连接", "直接连接", "最低延迟", "故障转移"], "include-all-providers": true, "empty-fallback": "REJECT" };
   const originDns = config.dns || {};
   const appendDirectTag = (val) => { if (typeof val === 'string') { return val.split('#')[0] + '#直接连接'; } return val; };
@@ -351,11 +332,9 @@ function buildBaseConfig(config) {
     "dns.alidns.com": ["223.5.5.5", "223.6.6.6", "2400:3200::1", "2400:3200:baba::1"],
     "doh.pub": ["120.53.53.53", "1.12.12.12"],
     "dns.google": ["8.8.8.8", "8.8.4.4", "2001:4860:4860::8888", "2001:4860:4860::8844"],
-    "dns.quad9.net": ["9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9"],
     "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001"],
     "services.googleapis.cn": "services.googleapis.com",
-    "google.cn": "google.com",
-    "cn.bing.com": "global.bing.com"
+    "google.cn": "google.com"
   };
   const finalHosts = { ...originHosts, ...defaultHosts };
   return {
@@ -399,7 +378,7 @@ function buildBaseConfig(config) {
       "cache-algorithm": "arc",
       "use-hosts": true,
       "use-system-hosts": false,
-      "prefer-h3": true,
+      "prefer-h3": false,
       "respect-rules": false,
       "enhanced-mode": "fake-ip",
       "fake-ip-range": "198.18.0.0/15",
@@ -468,8 +447,8 @@ function buildBaseConfig(config) {
       { "name": "AI", ...dlAnchor },
       { "name": "GOOGLE", ...dlAnchor },
       { "name": "Media", ...dlAnchor },
-      { "name": "最低延迟", "type": "url-test", "tolerance": 30, "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true },
-      { "name": "故障转移", ...fallAnchor, "filter": "(?i)🇭🇰|香港|\\bHK\\b|\\bhongkong\\b|\\bhong\\s?kong\\b|🇸🇬|新加坡|狮城|\\bSG\\b|\\bsingapore\\b|🇯🇵|日本|\\bJP\\b|\\bjapan\\b|🇺🇸|美国|\\bUS\\b|\\bunitedstates\\b|\\bunited\\s?states\\b" },
+      { "name": "最低延迟", "type": "url-test", "tolerance": personalSettings.nodeGroups.urlTestTolerance, "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true },
+      { "name": "故障转移", "type": "fallback", "include-all-providers": true, "empty-fallback": "REJECT", "hidden": true },
       { "name": "GLOBAL", "type": "select", "proxies": ["最低延迟", "故障转移", "代理连接", "直接连接", "代理DNS", "TELEGRAM", "AI", "GOOGLE", "Media"], "include-all-providers": true, "hidden": true }
     ]
   };
@@ -493,6 +472,11 @@ const personalSettings = {
     "dlsite": true
   },
   "preserveClientSettings": true,
+  "nodeGroups": {
+    "maxAutoRate": 1,
+    "lowRateMax": 0.5,
+    "urlTestTolerance": 60
+  },
   "dns": {
     "ecsMode": "resolver-default",
     "directRules": true,
@@ -502,12 +486,9 @@ const personalSettings = {
     ],
     "proxy": [
       "https://cloudflare-dns.com/dns-query",
-      "https://dns.google/dns-query",
-      "https://dns.quad9.net/dns-query"
+      "https://dns.google/dns-query"
     ],
-    "general": [
-      "https://v.recipes/dns-cn#代理DNS"
-    ]
+    "general": []
   }
 };
 
@@ -541,7 +522,9 @@ const personalLists = {
     "DOMAIN,www.powershellgallery.com",
     "DOMAIN,dot.net",
     "DOMAIN,builds.dotnet.microsoft.com",
+    "DOMAIN,msftconnecttest.com",
     "DOMAIN,www.msftconnecttest.com",
+    "DOMAIN,ipv6.msftconnecttest.com",
     "DOMAIN,www.msftncsi.com",
     "DOMAIN,dns.msftncsi.com",
     "DOMAIN,www.xbox.com",
@@ -595,7 +578,54 @@ const personalLists = {
     "DOMAIN-SUFFIX,orcid.org",
     "DOMAIN-SUFFIX,webofscience.com",
     "DOMAIN-SUFFIX,webofknowledge.com",
-    "DOMAIN-SUFFIX,clarivate.com"
+    "DOMAIN-SUFFIX,clarivate.com",
+    "DOMAIN-SUFFIX,emeraldinsight.com",
+    "DOMAIN-SUFFIX,sciencedirectassets.com",
+    "DOMAIN-SUFFIX,springeropen.com",
+    "DOMAIN-SUFFIX,engineeringvillage.com",
+    "DOMAIN-SUFFIX,taylorfrancis.com",
+    "DOMAIN-SUFFIX,informaworld.com",
+    "DOMAIN-SUFFIX,cdnsciencepub.com",
+    "DOMAIN-SUFFIX,nrcresearchpress.com",
+    "DOMAIN-SUFFIX,asme.org",
+    "DOMAIN-SUFFIX,astm.org",
+    "DOMAIN-SUFFIX,siam.org",
+    "DOMAIN-SUFFIX,sae.org",
+    "DOMAIN-SUFFIX,aiaa.org",
+    "DOMAIN-SUFFIX,theiet.org",
+    "DOMAIN-SUFFIX,onepetro.org",
+    "DOMAIN-SUFFIX,geoscienceworld.org",
+    "DOMAIN-SUFFIX,lyellcollection.org",
+    "DOMAIN-SUFFIX,agu.org",
+    "DOMAIN-SUFFIX,jstage.jst.go.jp",
+    "DOMAIN-SUFFIX,issmge.org",
+    "DOMAIN-SUFFIX,worldscientific.com",
+    "DOMAIN-SUFFIX,annualreviews.org",
+    "DOMAIN-SUFFIX,royalsocietypublishing.org",
+    "DOMAIN-SUFFIX,degruyter.com",
+    "DOMAIN-SUFFIX,degruyterbrill.com",
+    "DOMAIN-SUFFIX,brill.com",
+    "DOMAIN-SUFFIX,jstor.org",
+    "DOMAIN-SUFFIX,proquest.com",
+    "DOMAIN-SUFFIX,ebscohost.com",
+    "DOMAIN-SUFFIX,muse.jhu.edu",
+    "DOMAIN-SUFFIX,scitation.org",
+    "DOMAIN-SUFFIX,optica.org",
+    "DOMAIN-SUFFIX,spiedigitallibrary.org",
+    "DOMAIN-SUFFIX,spie.org",
+    "DOMAIN-SUFFIX,inderscienceonline.com",
+    "DOMAIN-SUFFIX,inderscience.com",
+    "DOMAIN-SUFFIX,ingentaconnect.com",
+    "DOMAIN-SUFFIX,techscience.com",
+    "DOMAIN-SUFFIX,silverchair.com",
+    "DOMAIN-SUFFIX,mendeley.com",
+    "DOMAIN-SUFFIX,ieee-ras.org",
+    "DOMAIN-SUFFIX,roboticsproceedings.org",
+    "DOMAIN-SUFFIX,openreview.net",
+    "DOMAIN-SUFFIX,pmlr.press",
+    "DOMAIN-SUFFIX,aaai.org",
+    "DOMAIN-SUFFIX,ijcai.org",
+    "DOMAIN-SUFFIX,semanticscholar.org"
   ],
   "extra-direct": [
     "DOMAIN,fsend.cn",
@@ -612,6 +642,11 @@ const personalLists = {
     "DOMAIN,clientconfig.akamai.steamstatic.com",
     "DOMAIN,steampipe.akamaized.net",
     "DOMAIN,steamcdn-a.akamaihd.net",
+    "DOMAIN,st.dl.pinyuncloud.com",
+    "DOMAIN,steampipe-kr.akamaized.net",
+    "DOMAIN,steampipe-partner.akamaized.net",
+    "DOMAIN,time.windows.com",
+    "DOMAIN,time.apple.com",
     "DOMAIN-SUFFIX,kaspersky.com",
     "DOMAIN-SUFFIX,kaspersky-labs.com",
     "DOMAIN-SUFFIX,kaspersky.be",
@@ -651,7 +686,36 @@ const personalLists = {
     "DOMAIN-SUFFIX,kaspersky.ua",
     "DOMAIN,kas.pr",
     "DOMAIN-SUFFIX,securelist.com",
-    "DOMAIN-SUFFIX,kasperskyesimstore.com"
+    "DOMAIN-SUFFIX,kasperskyesimstore.com",
+    "DOMAIN-SUFFIX,adobe.com",
+    "DOMAIN-SUFFIX,adobe.io",
+    "DOMAIN-SUFFIX,acrobat.com",
+    "DOMAIN-SUFFIX,adobeaemcloud.com",
+    "DOMAIN-SUFFIX,adobeaemcloud.net",
+    "DOMAIN-SUFFIX,adobecc.com",
+    "DOMAIN-SUFFIX,adobecce.com",
+    "DOMAIN-SUFFIX,adobeccstatic.com",
+    "DOMAIN-SUFFIX,adobecontent.io",
+    "DOMAIN-SUFFIX,adobedc.net",
+    "DOMAIN-SUFFIX,adobedtm.com",
+    "DOMAIN-SUFFIX,adobeereg.com",
+    "DOMAIN-SUFFIX,adobeexchange.com",
+    "DOMAIN-SUFFIX,adobelogin.com",
+    "DOMAIN-SUFFIX,adobeoobe.com",
+    "DOMAIN-SUFFIX,adobesc.com",
+    "DOMAIN-SUFFIX,adobesign.com",
+    "DOMAIN-SUFFIX,adobesigncdn.com",
+    "DOMAIN-SUFFIX,adobespark.com",
+    "DOMAIN-SUFFIX,adobess.com",
+    "DOMAIN-SUFFIX,adobestock.com",
+    "DOMAIN-SUFFIX,adobetag.com",
+    "DOMAIN-SUFFIX,adobetarget.com",
+    "DOMAIN-SUFFIX,adobexdplatform.com",
+    "DOMAIN-SUFFIX,assetsadobe.com",
+    "DOMAIN-SUFFIX,behance.net",
+    "DOMAIN-SUFFIX,creativecloud.com",
+    "DOMAIN-SUFFIX,typekit.com",
+    "DOMAIN-SUFFIX,typekit.net"
   ],
   "downloads": [
     "DOMAIN,download.windowsupdate.com",
@@ -672,6 +736,9 @@ const personalLists = {
     "DOMAIN,epicgames-download1.akamaized.net",
     "DOMAIN,developer.download.nvidia.com",
     "DOMAIN,developer.download.nvidia.cn",
+    "DOMAIN,download.nvidia.com",
+    "DOMAIN,cn.download.nvidia.com",
+    "DOMAIN,international.download.nvidia.com",
     "DOMAIN,cdn.oneget.org",
     "DOMAIN,releases.ubuntu.com",
     "DOMAIN,cdimage.ubuntu.com",
@@ -703,6 +770,11 @@ function personalNodeFilter(names) {
 }
 
 function configurePersonalNodeGroups(config, reservedGroupNames = []) {
+  const { maxAutoRate, lowRateMax, urlTestTolerance } = personalSettings.nodeGroups;
+  function isAutoEligible(name) {
+    const rate = personalNodeRate(name);
+    return rate !== null ? rate <= maxAutoRate : !/高倍/i.test(name);
+  }
   const definitions = [
     ['香港', /🇭🇰|香港|(?<![A-Za-z])HKG?(?![A-Za-z])|hong\s*kong/i],
     ['日本', /🇯🇵|日本|东京|大阪|京都|(?<![A-Za-z])JPN?(?![A-Za-z])|japan/i],
@@ -726,8 +798,8 @@ function configurePersonalNodeGroups(config, reservedGroupNames = []) {
   const low = [], high = [];
   for (const proxy of nodes) {
     const rate = personalNodeRate(proxy.name);
-    if (rate !== null ? rate <= 0.5 : /低倍|免费|(?<![A-Za-z])free(?![A-Za-z])/i.test(proxy.name)) low.push(proxy.name);
-    if (rate !== null && rate >= 2) high.push(proxy.name);
+    if (rate !== null ? rate <= lowRateMax : /低倍|免费|(?<![A-Za-z])free(?![A-Za-z])/i.test(proxy.name)) low.push(proxy.name);
+    if (rate !== null ? rate > maxAutoRate : /高倍/i.test(proxy.name)) high.push(proxy.name);
   }
   const original = config['proxy-groups'];
   const reserved = new Set([
@@ -745,18 +817,32 @@ function configurePersonalNodeGroups(config, reservedGroupNames = []) {
   };
   const automatic = original.find(group => group.name === '最低延迟');
   if (!automatic) throw new Error('基础配置缺少最低延迟模板');
+  const fallback = original.find(group => group.name === '故障转移');
+  const names = nodes.map(proxy => proxy.name);
+  const autoEligible = names.filter(isAutoEligible);
+  const preferred = new Set(['香港', '新加坡', '日本', '美国', '台湾'].flatMap(region => regions[region]));
+  const preferredAuto = autoEligible.filter(name => preferred.has(name));
+  function restrictTo(group, candidates) {
+    if (!candidates.length) return;
+    group.use = ['节点'];
+    group.filter = personalNodeFilter(candidates);
+    delete group['include-all-providers'];
+    delete group['include-all'];
+  }
+  const globalNames = autoEligible.length ? autoEligible : names;
+  restrictTo(automatic, globalNames);
+  restrictTo(fallback, preferredAuto.length ? preferredAuto : preferred.size ? names.filter(name => preferred.has(name)) : globalNames);
   const health = provider['health-check'] || {};
   const generated = [], parents = [], buckets = [], regionGroups = Object.create(null);
   function createBucket(label, names, kind) {
     names = [...new Set(names)];
     if (!names.length) return null;
     const parent = allocate(label), auto = allocate(parent + '|最低延迟');
-    const common = { use: ['节点'], filter: personalNodeFilter(names), 'empty-fallback': 'REJECT', hidden: true };
-    const autoGroup = { ...automatic, ...common, name: auto };
-    delete autoGroup['include-all-providers'];
-    delete autoGroup['include-all'];
+    const autoNames = kind === 'multiplier' ? names : names.filter(isAutoEligible);
+    const autoGroup = { ...automatic, name: auto, lazy: true, tolerance: urlTestTolerance };
+    restrictTo(autoGroup, autoNames.length ? autoNames : names);
     delete autoGroup.proxies;
-    for (const field of ['url', 'interval', 'timeout', 'expected-status', 'lazy', 'max-failed-times']) {
+    for (const field of ['url', 'interval', 'timeout', 'expected-status', 'max-failed-times']) {
       if (health[field] !== undefined) autoGroup[field] = health[field];
     }
     generated.push({ name: parent, type: 'select', proxies: [auto], use: ['节点'], filter: personalNodeFilter([auto, ...names]), 'default-selected': auto }, autoGroup);
@@ -846,8 +932,9 @@ function configureApplicationDns(config, enabled, followServices) {
   for (const [key, value] of Object.entries(dns['nameserver-policy'])) {
     if (key === 'rule-set:proxy@direct') {
       for (const app of enabled) {
-        const resolvers = app.name === 'FCM' ? dns['direct-nameserver'] : dns.nameserver;
-        for (const id of appDomainSets(app)) policies['rule-set:' + id] = through(resolvers, app.name);
+        for (const id of appDomainSets(app)) {
+          policies['rule-set:' + id] = app.name === 'FCM' ? [...dns['direct-nameserver']] : through(dns.nameserver, app.name);
+        }
       }
       appsInserted = true;
       policies[key] = value;
@@ -963,7 +1050,6 @@ function configureGroupPresentation(config, nodeGroups) {
 function publicDnsResolvers(addresses, group, ecsMode) {
   const upstreamEcs = {
     'https://dns.google/dns-query': '8.8.8.8/24',
-    'https://dns.quad9.net/dns-query': '9.9.9.9/24',
   };
   return addresses.map(address => {
     let routed = personalDnsThroughGroup(address, group);
@@ -976,6 +1062,7 @@ function publicDnsResolvers(addresses, group, ecsMode) {
 // General resolvers keep their explicitly configured route. Application and
 // node-specific DNS policies have already been built and remain independent.
 function configureGeneralDns(config, addresses) {
+  if (!addresses.length) return;
   const extra = addresses.map(address => {
     const selector = (address.split('#')[1] || '').split('&').find(part => part && !part.includes('='));
     return personalDnsThroughGroup(address, !selector || selector === 'DIRECT' ? '直接连接' : selector);
@@ -1019,6 +1106,7 @@ function patchDnsExperience(config, lists, options) {
   const providers = config['rule-providers'];
   if (providers['personal-direct']) throw new Error('个人 DNS 规则集与基础配置重名');
   providers['personal-direct'] = { type: 'inline', behavior: 'domain', payload: payload([...lists.downloads, ...lists.onedrive, ...lists['microsoft-direct'], ...lists['extra-direct'], ...lists['academic-direct']]) };
+  config.sniffer['skip-domain'].push('rule-set:personal-direct');
   const filterIndex = dns['fake-ip-filter'].indexOf('RULE-SET,ads,fake-ip');
   if (dns['fake-ip-filter-mode'] !== 'rule' || filterIndex < 0) throw new Error('基础配置的 Fake-IP 规则不支持个人 DNS 分类');
   dns['fake-ip-filter'].splice(filterIndex + 1, 0, 'RULE-SET,personal-direct,real-ip');
@@ -1126,13 +1214,6 @@ const personalDnsCommonDnsList = [
   'odvr.nic.cz',
   'dns.digitale-gesellschaft.ch',
   'doh.applied-privacy.net',
-];
-
-// Used only when an existing node resolver list contains domestic public DNS exclusively.
-const personalDnsNodeDirectResolvers = [
-  'https://odvr.nic.cz/doh#DIRECT',
-  'https://dns.digitale-gesellschaft.ch/dns-query#DIRECT',
-  'https://doh.applied-privacy.net/query#DIRECT',
 ];
 
 // 展开 IPv6 后按地址比较，DNS 路径、参数及相似域名不参与公共解析器判定。
@@ -1390,7 +1471,7 @@ function patchPersonalDns(originalSubscription, echConfig, settings = {}, groupN
     const source = values(addresses);
     if (source.length && source.every(personalDnsIsDomesticDns) && !source.some(localListener)) {
       replacedDomesticNodeDns = true;
-      return [...personalDnsNodeDirectResolvers];
+      return copy(dns['direct-nameserver']);
     }
     return sanitize(addresses, privateOnly);
   };

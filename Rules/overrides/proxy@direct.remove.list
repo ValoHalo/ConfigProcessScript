@@ -1,1 +1,7 @@
 # One domain or IP rule per line.
++.cn.bing.com
++.cn.bing.net
++.cn.mm.bing.net
++.r.bing.com
++.th.bing.com
+bj1.api.bing.com

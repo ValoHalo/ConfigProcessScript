@@ -11,7 +11,7 @@ const source = fs.readFileSync(path.join(__dirname, '../src/personal-dns.js'), '
 const patchPersonalDns = vm.runInNewContext(source + '\n;patchPersonalDns;', {});
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const groups = { direct: '直接连接', proxy: '代理连接', ai: 'AI', dlsite: 'DLsite' };
-const proxyDns = ['https://dns.google/dns-query#代理DNS&ecs=8.8.8.8/24&ecs-override=true', 'https://dns.quad9.net/dns-query#代理DNS&h3=false'];
+const proxyDns = ['https://dns.google/dns-query#代理DNS&ecs=8.8.8.8/24&ecs-override=true', 'https://cloudflare-dns.com/dns-query#代理DNS&h3=false'];
 const directDns = ['https://dns.alidns.com/dns-query#直接连接', 'https://doh.pub/dns-query#直接连接&h3=false'];
 const node = (extra = {}) => ({ name: 'JP 01', type: 'trojan', server: 'node.example.net', port: 443, password: 'fixture', ...extra });
 function upstream(input) {
@@ -32,7 +32,7 @@ function upstream(input) {
       'nameserver-policy': {
         'rule-set:ads': ['rcode://name_error'],
         'rule-set:proxy@direct': clone(directDns),
-        'rule-set:ai,download,safe,google,media,proxy-lite': clone(proxyDns),
+        'rule-set:ai,google,media,proxy-lite': clone(proxyDns),
         'rule-set:direct-lite,dnsmasq-china-lite': clone(directDns),
       },
       'direct-nameserver': clone(directDns),
@@ -197,8 +197,8 @@ test('AI and DLsite DNS follow their groups without duplicate combined policies 
   const input = fixtures.minimalSubscription();
   const out = apply(input, { dnsFollowServices: { ai: true, dlsite: true } });
   const policies = out.dns['nameserver-policy'];
-  assert.equal(policies['rule-set:ai,download,safe,google,media,proxy-lite'], undefined);
-  assert.deepEqual(policies['rule-set:download,safe,google,media,proxy-lite'], proxyDns);
+  assert.equal(policies['rule-set:ai,google,media,proxy-lite'], undefined);
+  assert.deepEqual(policies['rule-set:google,media,proxy-lite'], proxyDns);
   assert.deepEqual(policies['rule-set:ai'], proxyDns.map((address) => address.replace('#代理DNS', '#AI')));
   assert.deepEqual(policies['rule-set:dlsite'], proxyDns.map((address) => address.replace('#代理DNS', '#DLsite')));
   assert.deepEqual(Object.keys(policies).filter((key) => key.startsWith('rule-set:') && key.slice(9).split(',').includes('ai')), ['rule-set:ai']);
@@ -270,12 +270,7 @@ test('Unrelated HTTPS policies and non-HTTPS node resolvers do not change prefer
   assert.equal(apply(input).dns['prefer-h3'], true);
 });
 
-const overseasNodeDns = [
-  'https://odvr.nic.cz/doh#DIRECT',
-  'https://dns.digitale-gesellschaft.ch/dns-query#DIRECT',
-  'https://doh.applied-privacy.net/query#DIRECT',
-];
-test('Domestic-only node DNS becomes three direct overseas DoH resolvers', () => {
+test('Domestic-only node DNS uses the configured encrypted direct resolvers', () => {
   for (const addresses of [
     ['223.5.5.5', '119.29.29.29'],
     ['https://DNS.ALIDNS.COM/dns-query#旧组&h3=true', 'https://doh.pub/dns-query'],
@@ -284,9 +279,29 @@ test('Domestic-only node DNS becomes three direct overseas DoH resolvers', () =>
     'https://doh.pub/dns-query',
   ]) {
     const out = apply({ proxies: [node()], dns: { 'prefer-h3': true, 'proxy-server-nameserver': addresses } });
-    assert.deepEqual(out.dns['proxy-server-nameserver'], overseasNodeDns);
+    assert.deepEqual(out.dns['proxy-server-nameserver'], directDns);
     assert.equal(out.dns['prefer-h3'], false);
   }
+});
+test('Domestic defaults and policies copy direct DNS independently while private and mixed policies survive', () => {
+  const input = { proxies: [node()], dns: {
+    'proxy-server-nameserver': ['223.5.5.5'],
+    'proxy-server-nameserver-policy': {
+      'node.example.net': ['119.29.29.29'],
+      'private.example.net': 'https://resolver.example.net/dns-query#old&h3=true',
+      'mixed.example.net': ['223.6.6.6', '8.8.8.8'],
+    },
+  } };
+  const base = upstream(input);
+  base.dns['direct-nameserver'] = ['https://doh.pub/dns-query#直接连接&h3=false'];
+  const dns = patchPersonalDns(input, base, {}, groups).dns;
+  const policies = dns['proxy-server-nameserver-policy'];
+  assert.deepEqual(clone(dns['proxy-server-nameserver']), base.dns['direct-nameserver']);
+  assert.deepEqual(clone(policies['node.example.net']), base.dns['direct-nameserver']);
+  assert.notEqual(policies['node.example.net'], dns['direct-nameserver']);
+  assert.notEqual(dns['proxy-server-nameserver'], dns['direct-nameserver']);
+  assert.equal(policies['private.example.net'], 'https://resolver.example.net/dns-query#直接连接&h3=true');
+  assert.deepEqual(clone(policies['mixed.example.net']), ['223.6.6.6#直接连接', '8.8.8.8#直接连接']);
 });
 test('Empty and ordinary DNS lists do not create node DNS', () => {
   for (const dns of [undefined, {}, { 'proxy-server-nameserver': [] }, { 'proxy-server-nameserver': '' }, { nameserver: ['223.5.5.5'] }]) {
@@ -300,7 +315,7 @@ test('Foreign, mixed and private explicit resolvers retain addresses and paramet
     ['223.5.5.5', '8.8.8.8'],
     ['223.5.5.5', 'https://private.example.net/dns-query#ecs=192.0.2.0/24'],
     ['https://alidns.com.example.net/dns-query', 'https://provider.example.net/223.5.5.5'],
-    overseasNodeDns,
+    ['https://odvr.nic.cz/doh#DIRECT', 'https://dns.quad9.net/dns-query#DIRECT'],
   ]) {
     const out = apply({ proxies: [node()], dns: { 'proxy-server-nameserver': addresses } });
     assert.deepEqual(out.dns['proxy-server-nameserver'], addresses.map(address => {
@@ -313,8 +328,8 @@ test('Domestic node policies retain their keys and provide the required default 
   for (const key of ['nameserver-policy', 'proxy-server-nameserver-policy']) {
     const input = { proxies: [node()], dns: { [key]: { 'node.example.net': '223.5.5.5' } } };
     const out = apply(input);
-    assert.deepEqual(out.dns['proxy-server-nameserver-policy'], { 'node.example.net': overseasNodeDns });
-    assert.deepEqual(out.dns['proxy-server-nameserver'], overseasNodeDns);
+    assert.deepEqual(out.dns['proxy-server-nameserver-policy'], { 'node.example.net': directDns });
+    assert.deepEqual(out.dns['proxy-server-nameserver'], directDns);
   }
   const unrelated = apply({ proxies: [node()], dns: { 'nameserver-policy': { 'other.example.net': '223.5.5.5' } } });
   assert.equal(unrelated.dns['proxy-server-nameserver-policy'], undefined);
@@ -322,9 +337,9 @@ test('Domestic node policies retain their keys and provide the required default 
 test('Domestic node rule-set policy replacement retains dependencies', () => {
   const out = apply({ proxies: [node()], dns: { 'proxy-server-nameserver-policy': { 'rule-set:airport': ['119.29.29.29'] } },
     'rule-providers': { airport: { type: 'inline', behavior: 'domain', payload: ['+.example.net'] } } });
-  assert.deepEqual(out.dns['proxy-server-nameserver-policy']['rule-set:airport'], overseasNodeDns);
+  assert.deepEqual(out.dns['proxy-server-nameserver-policy']['rule-set:airport'], directDns);
   assert.deepEqual(out['rule-providers'].airport.payload, ['+.example.net']);
-  assert.deepEqual(out.dns['proxy-server-nameserver'], overseasNodeDns);
+  assert.deepEqual(out.dns['proxy-server-nameserver'], directDns);
 });
 
 const args = process.argv.slice(2);

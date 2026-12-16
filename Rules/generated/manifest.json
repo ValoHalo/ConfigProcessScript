@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "configSha256": "36b36171e7161895f4b2b7aad5572e62c9a23a11eda67ddf60db358537c27b97",
+  "configSha256": "644da9972214376394e0be38c35de0d09ffdd42e6f54f494d57f907d26363a0e",
   "components": {
     "google-cn-exclusions": {
       "behavior": "domain",
@@ -402,7 +402,7 @@
     },
     "ai": {
       "behavior": "domain",
-      "count": 239,
+      "count": 226,
       "steps": [
         {
           "op": "add",
@@ -471,17 +471,17 @@
       "remove": [
         {
           "path": "Rules/overrides/ai.remove.list",
-          "sha256": "030183cdde1656634e25fbf91af5f2dccbd3e2f29f7c62233a6cf3ca8e224ac2",
-          "count": 0
+          "sha256": "408bd4e5408e50fdf80dc06c6887928a499c807f7e812e753d04b0c3710ddca0",
+          "count": 13
         }
       ],
       "output": {
         "path": "domain/ai.list",
-        "sha256": "4d65d096ffa0d6a8c5e151df07232c5a44b772cf9b4dec17b7caedfd567ce8ea"
+        "sha256": "4f26ff68cbd4782ed05536cd94e8fa920adb322dea2bd8b315c65dbd29025193"
       },
       "mrs": {
         "path": "domain/ai.mrs",
-        "sha256": "a64c0560eace3cf3e4bc10734e499e33e7737504d93d8d45aa402ee3adba5403"
+        "sha256": "1e134620f04c627776b6b53a4441a7c3943a721973de822058f43764a51c1280"
       }
     },
     "apple": {
@@ -632,8 +632,8 @@
         {
           "file": "Rules/sources/proxy@direct_domain.list",
           "format": "text",
-          "sha256": "c20a9379cc1079e777841ccda1700baf904dd4fef530473b04fc281c6a121841",
-          "count": 19
+          "sha256": "91ce45182b589077eff2bf910d447c875d8d5df19ef294f1008885cb44949fda",
+          "count": 17
         },
         {
           "entries": [
@@ -983,8 +983,8 @@
         {
           "file": "Rules/sources/proxy@direct_domain.list",
           "format": "text",
-          "sha256": "c20a9379cc1079e777841ccda1700baf904dd4fef530473b04fc281c6a121841",
-          "count": 19
+          "sha256": "91ce45182b589077eff2bf910d447c875d8d5df19ef294f1008885cb44949fda",
+          "count": 17
         },
         {
           "url": "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/apple-cn.list",
@@ -1098,72 +1098,6 @@
       "mrs": {
         "path": "domain/dnsmasq-china-lite.mrs",
         "sha256": "2b476d7eb3cca5d3277d2ec07b2e110480abae5ab745366cb1a101c87e867a9d"
-      }
-    },
-    "download": {
-      "behavior": "domain",
-      "count": 32,
-      "steps": [
-        {
-          "op": "add",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.list",
-              "format": "text"
-            },
-            {
-              "file": "Rules/sources/download_domain.list",
-              "format": "text"
-            }
-          ],
-          "count": 32
-        }
-      ],
-      "sources": [
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.list",
-          "format": "text",
-          "sha256": "a0ad3b0278f3b720e37133d0641c634549b785e1264a5d5f740defdf5c487b21",
-          "count": 7
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.list",
-          "format": "text",
-          "sha256": "6432dc0a4e52aca177e053c54274d2107bff56c21af21eeb6ccbf6169df3d251",
-          "count": 6
-        },
-        {
-          "file": "Rules/sources/download_domain.list",
-          "format": "text",
-          "sha256": "a6cda58c713b208500488b3c96e91fd38eb30a94d3e0d3603d81e0af7cb3a292",
-          "count": 19
-        }
-      ],
-      "add": [
-        {
-          "path": "Rules/overrides/download.add.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
-        }
-      ],
-      "remove": [
-        {
-          "path": "Rules/overrides/download.remove.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
-        }
-      ],
-      "output": {
-        "path": "domain/download.list",
-        "sha256": "1b61cfd782dbbde6ddb8e3637e9a37a81a56ee3babc8e8af78e4dbeffab593df"
-      },
-      "mrs": {
-        "path": "domain/download.mrs",
-        "sha256": "2f92b6b3ebf0028998f90a93ea6e963dc3946a3f00c111aec0a7e48f03f825c8"
       }
     },
     "ehentai": {
@@ -1706,7 +1640,7 @@
     },
     "proxy-lite": {
       "behavior": "domain",
-      "count": 18518,
+      "count": 18531,
       "steps": [
         {
           "op": "add",
@@ -1733,8 +1667,8 @@
               "ref": "media"
             }
           ],
-          "count": 18518,
-          "removed": 1695,
+          "count": 18531,
+          "removed": 1682,
           "partialOverlap": 345
         }
       ],
@@ -1895,16 +1829,16 @@
       ],
       "output": {
         "path": "domain/proxy-lite.list",
-        "sha256": "c2246be6bdd6bb05d73b5ee900a8b15365e3d62f71bed31c15ab1c6843f46710"
+        "sha256": "2ee1c47228d6bd1dcfd2009012d05462424ea6e71cf3840dbefda8a30fb4cbbd"
       },
       "mrs": {
         "path": "domain/proxy-lite.mrs",
-        "sha256": "1c3388d7482f0d61a66447f3dfa6ef4c90ecabea1a67a2f763646acdcde02e22"
+        "sha256": "4ace977003dcbe135790bcb1bbd15712529f6210682c1c9e8d49134ed7487b7c"
       }
     },
     "proxy@direct": {
       "behavior": "domain",
-      "count": 294,
+      "count": 286,
       "steps": [
         {
           "op": "add",
@@ -1922,7 +1856,7 @@
               "format": "text"
             }
           ],
-          "count": 455
+          "count": 453
         },
         {
           "op": "prune-covered",
@@ -1933,7 +1867,7 @@
               ]
             }
           ],
-          "count": 294,
+          "count": 292,
           "removed": 161,
           "partialOverlap": 0
         }
@@ -1942,8 +1876,8 @@
         {
           "file": "Rules/sources/proxy@direct_domain.list",
           "format": "text",
-          "sha256": "c20a9379cc1079e777841ccda1700baf904dd4fef530473b04fc281c6a121841",
-          "count": 19
+          "sha256": "91ce45182b589077eff2bf910d447c875d8d5df19ef294f1008885cb44949fda",
+          "count": 17
         },
         {
           "url": "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/apple-cn.list",
@@ -1974,212 +1908,17 @@
       "remove": [
         {
           "path": "Rules/overrides/proxy@direct.remove.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
+          "sha256": "333a723250beac4a89e4dd776e214f84f0b355d05b40dbac6dcf4f2022374773",
+          "count": 6
         }
       ],
       "output": {
         "path": "domain/proxy@direct.list",
-        "sha256": "f34f6bd0bd8915158f32813121c9c610d3a870ce67b82b59a398914b98c3db87"
+        "sha256": "b460384771bd53aeb2ce50ee82d92617e430b7e87b2ef95ffe053db76d6482e1"
       },
       "mrs": {
         "path": "domain/proxy@direct.mrs",
-        "sha256": "42e753f301c1a6b5d09cb1d8e8df58fd7d1e5f19038d0ffa8f0b4db76f518f20"
-      }
-    },
-    "safe": {
-      "behavior": "domain",
-      "count": 1167,
-      "steps": [
-        {
-          "op": "add",
-          "sources": [
-            {
-              "file": "Rules/sources/safe_domain.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance.list",
-              "format": "text"
-            }
-          ],
-          "count": 683
-        },
-        {
-          "op": "prune-covered",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance@cn.list",
-              "format": "text"
-            }
-          ],
-          "count": 682,
-          "removed": 1,
-          "partialOverlap": 0
-        },
-        {
-          "op": "add",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stripe.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.list",
-              "format": "text"
-            }
-          ],
-          "count": 1186
-        },
-        {
-          "op": "prune-covered",
-          "sources": [
-            {
-              "entries": [
-                "+.cn"
-              ]
-            }
-          ],
-          "count": 1167,
-          "removed": 19,
-          "partialOverlap": 0
-        }
-      ],
-      "sources": [
-        {
-          "file": "Rules/sources/safe_domain.list",
-          "format": "text",
-          "sha256": "a588e8d241e3f9d09a9e9bfcaddfc7c1438676800e6f7040ce3030fa5e09d2ba",
-          "count": 0
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.list",
-          "format": "text",
-          "sha256": "7bc17d19d2fa089b36993e56275eb0eb7355963f3e90a711364086442fd369c0",
-          "count": 24
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance.list",
-          "format": "text",
-          "sha256": "618b5a9ecead9b4995ce9faa28c005456a11880f24e69e3b1a925f63d550f0bb",
-          "count": 664
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance@cn.list",
-          "format": "text",
-          "sha256": "aea3cd3ea02a5fb9aba1cf507428c0ecc30e5c68a3a76407f695cb3e3ebc2e18",
-          "count": 1
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.list",
-          "format": "text",
-          "sha256": "ceff7120641d50e10bb1dafa2578459db50a7511d28df1176322a9730c1ccda2",
-          "count": 245
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list",
-          "format": "text",
-          "sha256": "96a9e86bf7570640eb861e13ff6c317764c2a5c583ec953de7fc2395a58435d8",
-          "count": 247
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stripe.list",
-          "format": "text",
-          "sha256": "fef10616f387c23e2b8c08d2a857e679f4997967030afdde5ad8dd093ccd86a1",
-          "count": 8
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.list",
-          "format": "text",
-          "sha256": "bbfb9746c59c64d225d9126f23dc1f4d376edbafab2ac297415be9e9a059af16",
-          "count": 12
-        },
-        {
-          "entries": [
-            "+.cn"
-          ],
-          "count": 1
-        }
-      ],
-      "add": [
-        {
-          "path": "Rules/overrides/safe.add.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
-        }
-      ],
-      "remove": [
-        {
-          "path": "Rules/overrides/safe.remove.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
-        }
-      ],
-      "output": {
-        "path": "domain/safe.list",
-        "sha256": "a98fecb254330e9570cf2b3450fbeb97a0990a089deded633d15826517fbf348"
-      },
-      "mrs": {
-        "path": "domain/safe.mrs",
-        "sha256": "385dc434fad2fb0ffcc83116977151859a305aaed47e9abbbc01dfdf1451c842"
-      }
-    },
-    "safe_ip": {
-      "behavior": "ipcidr",
-      "count": 20,
-      "steps": [
-        {
-          "op": "add",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.list",
-              "format": "text"
-            }
-          ],
-          "count": 20
-        }
-      ],
-      "sources": [
-        {
-          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.list",
-          "format": "text",
-          "sha256": "13a7b4a699cc3f054eab729038298fefd832c2659cadba58aba16d48e6e4b184",
-          "count": 20
-        }
-      ],
-      "add": [
-        {
-          "path": "Rules/overrides/safe_ip.add.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
-        }
-      ],
-      "remove": [
-        {
-          "path": "Rules/overrides/safe_ip.remove.list",
-          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
-          "count": 0
-        }
-      ],
-      "output": {
-        "path": "ipcidr/safe_ip.list",
-        "sha256": "655a38a1c06a6131c4c705783c00b033a187d6c39bf15fde4b936207f4c00961"
-      },
-      "mrs": {
-        "path": "ipcidr/safe_ip.mrs",
-        "sha256": "16727d291489484dc0044f0b3b1e4195f82b9d529580b94d7ec1ed3354008bb4"
+        "sha256": "9f7a8ab1a22d78a60f32bfdda8abed34c71aa590967b760e5dc8e0ef59f9b965"
       }
     },
     "steam": {
@@ -2328,6 +2067,52 @@
       "mrs": {
         "path": "domain/twitter.mrs",
         "sha256": "b287eac1d2a97da62e17cffddf55e0296665a289a41fba774fdba7397e6ea3f7"
+      }
+    },
+    "twitter_ip": {
+      "behavior": "ipcidr",
+      "count": 20,
+      "steps": [
+        {
+          "op": "add",
+          "sources": [
+            {
+              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.list",
+              "format": "text"
+            }
+          ],
+          "count": 20
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.list",
+          "format": "text",
+          "sha256": "13a7b4a699cc3f054eab729038298fefd832c2659cadba58aba16d48e6e4b184",
+          "count": 20
+        }
+      ],
+      "add": [
+        {
+          "path": "Rules/overrides/twitter_ip.add.list",
+          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
+          "count": 0
+        }
+      ],
+      "remove": [
+        {
+          "path": "Rules/overrides/twitter_ip.remove.list",
+          "sha256": "2b09e6513267f3655ccb020aa53689699177837391f6949f11612507661861d3",
+          "count": 0
+        }
+      ],
+      "output": {
+        "path": "ipcidr/twitter_ip.list",
+        "sha256": "655a38a1c06a6131c4c705783c00b033a187d6c39bf15fde4b936207f4c00961"
+      },
+      "mrs": {
+        "path": "ipcidr/twitter_ip.mrs",
+        "sha256": "16727d291489484dc0044f0b3b1e4195f82b9d529580b94d7ec1ed3354008bb4"
       }
     },
     "youtube": {

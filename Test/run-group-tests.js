@@ -42,24 +42,37 @@ function candidates(cfg, group) {
 function buckets(cfg) {
   return groups(cfg).filter(group => group.type === 'select' && group.use?.includes('节点') && group.proxies?.length === 1 && byName(cfg, group.proxies[0])?.type === 'url-test');
 }
-function expectBucket(cfg, label, expected) {
+function expectBucket(cfg, label, expected, automatic = expected) {
   const group = byName(cfg, label);
   assert(group, label + ': missing group');
-  checkBucket(cfg, group, expected);
+  checkBucket(cfg, group, expected, automatic);
   return group;
 }
-function checkBucket(cfg, group, expected) {
+function checkBucket(cfg, group, expected, automatic = expected) {
   assert(buckets(cfg).includes(group), group.name + ': must select one automatic url-test child');
   assert.deepEqual(group.use, ['节点']);
   assert.deepEqual(sorted(candidates(cfg, group)), sorted(expected), group.name + ': incorrect provider candidates');
   const child = byName(cfg, group.proxies[0]);
   assert.equal(child.type, 'url-test');
   assert.deepEqual(child.use, ['节点']);
-  assert.deepEqual(sorted(candidates(cfg, child)), sorted(expected), child.name + ': incorrect provider candidates');
+  assert.deepEqual(sorted(candidates(cfg, child)), sorted(automatic), child.name + ': incorrect automatic candidates');
+  assert.equal(child.lazy, true);
+  assert.equal(child.tolerance, 60);
+  assert.equal(group['default-selected'], child.name);
   assert.equal(child['include-all-providers'], undefined);
   assert.equal(child['include-all'], undefined);
   assert.equal(child.hidden, true, child.name + ': automatic mode belongs inside the parent');
   assert(expected.length > 0, 'An empty bucket must never be generated');
+}
+function expectGlobal(cfg, automatic, fallback) {
+  assert.equal(byName(cfg, '最低延迟').tolerance, 60);
+  for (const [label, expected] of [['最低延迟', automatic], ['故障转移', fallback]]) {
+    const group = byName(cfg, label);
+    assert.deepEqual(group.use, ['节点']);
+    assert.equal(group['include-all-providers'], undefined);
+    assert.equal(group['include-all'], undefined);
+    assert.deepEqual(candidates(cfg, group), expected, label);
+  }
 }
 function checkReferences(cfg) {
   const names = groups(cfg).map(group => group.name);
@@ -111,21 +124,66 @@ function configurationTests() {
     checkReferences(cfg);
   });
   test('Rate groups are omitted when the subscription has no matching rates', () => {
-    const cfg = generate(['HK 01', 'JP 1x', 'US 1.99x']);
+    const cfg = generate(['HK 01', 'JP 1x', 'US 0.99x']);
     assert(!byName(cfg, '低倍率节点'));
     assert(!byName(cfg, '高倍率节点'));
   });
   test('Rate boundaries use numeric values without decimal substring mistakes', () => {
-    const low = ['HK 0.5x', 'HK x0.3', 'HK 0.3倍率'];
-    const high = ['US 2x', 'US 10.5x'];
-    const neither = ['JP 0.59x', 'JP 1.99x', 'JP 低倍0.59', 'JP 1x'];
+    const low = ['HK 0.5x', 'HK x0.3', 'HK 0.3倍率', 'HK 免费', 'HK FREE', 'HK 低倍', 'HK 高倍 0.5x'];
+    const high = ['US 1.01x', 'US 1.2x', 'US x1.5', 'US 1.99x', 'US 2x', 'US 5×', 'US 10.5x', 'US 高倍', 'US 免费 1.5x'];
+    const neither = ['JP 0.59x', 'JP 低倍0.59', 'JP 1x', 'JP 高倍 1x', 'JP Freedom', 'JP 01'];
     const cfg = generate([...low, ...high, ...neither]);
     expectBucket(cfg, '低倍率节点', low);
     expectBucket(cfg, '高倍率节点', high);
     expectBucket(cfg, '香港', low);
     expectBucket(cfg, '美国', high);
     expectBucket(cfg, '日本', neither);
+    expectGlobal(cfg, [...low, ...neither], [...low, ...neither]);
     checkReferences(cfg);
+  });
+  test('Regions and unmatched selectors retain costly manual choices while their children respect the cap', () => {
+    const jp = ['JP 1x', 'JP [a]+ 1.2x', 'JP 高倍', 'JP 0.5x'];
+    const other = ['Canada 01', 'Canada 2x'];
+    const cfg = generate([...jp, ...other, 'US 5x', 'US 剩余流量']);
+    expectBucket(cfg, '日本', jp, [jp[0], jp[3]]);
+    expectBucket(cfg, '其他节点', other, [other[0]]);
+    expectBucket(cfg, '美国', ['US 5x']);
+    expectBucket(cfg, '高倍率节点', [jp[1], jp[2], other[1], 'US 5x']);
+    expectGlobal(cfg, [jp[0], jp[3], other[0]], [jp[0], jp[3]]);
+    assert.deepEqual(candidates(cfg, byName(cfg, 'AI')), [...jp, 'US 5x']);
+    const health = cfg['proxy-providers']['节点']['health-check'];
+    assert.equal(health.enable, true);
+    assert.equal(health.lazy, false);
+    for (const group of buckets(cfg)) {
+      const child = byName(cfg, group.proxies[0]);
+      for (const key of ['url', 'interval', 'timeout', 'expected-status', 'max-failed-times']) assert.equal(child[key], health[key]);
+    }
+  });
+  test('Failover keeps subscription order and includes Taiwan in the five preferred regions', () => {
+    const preferred = ['TW 01', '台北 1x', '高雄 0.8x', '台湾 02', 'HK 01', '狮城 01', '日本 01', 'US 01', 'SG 01'];
+    const cfg = generate(['DE 01', ...preferred, 'TW 1.5x', '香港 高倍', 'Unknown 01']);
+    expectGlobal(cfg, ['DE 01', ...preferred, 'Unknown 01'], preferred);
+    expectBucket(cfg, '台湾', [...preferred.slice(0, 4), 'TW 1.5x'], preferred.slice(0, 4));
+  });
+  test('Failover tries preferred nodes at any rate before falling back to the global candidates', () => {
+    expectGlobal(generate(['DE 01', 'TW 2x', 'JP 高倍']), ['DE 01'], ['TW 2x', 'JP 高倍']);
+    expectGlobal(generate(['DE 1x', 'Canada 2x']), ['DE 1x'], ['DE 1x']);
+    const high = ['US 1.5x', 'Unknown 高倍'];
+    expectGlobal(generate(high), high, [high[0]]);
+    const other = ['Canada 2x', 'Australia 高倍'];
+    const cfg = generate(other);
+    expectGlobal(cfg, other, other);
+    expectBucket(cfg, '其他节点', other);
+  });
+  test('An entirely excluded subscription keeps the original empty-group fallback', () => {
+    const cfg = generate(['HK 剩余流量', 'JP 官网']);
+    assert.deepEqual(buckets(cfg), []);
+    for (const label of ['最低延迟', '故障转移']) {
+      const group = byName(cfg, label);
+      assert.equal(group['empty-fallback'], 'REJECT');
+      assert.equal(group['include-all-providers'], true);
+      assert.equal(group.filter, undefined);
+    }
   });
   test('Exact name filters preserve regular expression metacharacters', () => {
     const names = ['HK [a]+(b).$^?{2}|\\ 0.5x', 'JP [one]+ 2x', 'US (two)? 1x', 'Unknown [a]+'];
@@ -259,7 +317,8 @@ function configurationTests() {
     }
     const fcmOff = generate(['HK 01'], { FCM: false });
     assert(fcmOff.rules.includes('DST-PORT,5228-5230,直接连接'));
-    assert(!generate(['HK 01'], { Twitter: false }).rules.some(rule => rule.includes('safe_ip')));
+    assert(baseline.rules.includes('RULE-SET,twitter_ip,Twitter'));
+    assert(!generate(['HK 01'], { Twitter: false }).rules.some(rule => rule.includes('twitter_ip')));
     assert(generate(['HK 01']).rules.includes('RULE-SET,media_ip,Media'));
   });
   test('Application DNS follows the application while retaining personal and AI precedence', () => {
@@ -270,7 +329,10 @@ function configurationTests() {
     const filters = cfg.dns['fake-ip-filter'];
     for (const app of definitions) {
       const key = 'rule-set:' + app.domain;
-      assert(policies[key]?.every(address => address.includes('#' + app.name)), app.name + ': DNS does not follow application');
+      if (app.name === 'FCM') {
+        assert.deepEqual(policies[key], cfg.dns['direct-nameserver']);
+        assert(!filters.includes('RULE-SET,googlefcm,fake-ip'));
+      } else assert(policies[key]?.every(address => address.includes('#' + app.name)), app.name + ': DNS does not follow application');
       assert(keys.indexOf('rule-set:personal-direct') < keys.indexOf(key), app.name + ': personal DNS priority');
       assert(keys.indexOf(key) < keys.findIndex(value => value.includes('proxy-lite')), app.name + ': aggregate DNS priority');
       const filter = 'RULE-SET,' + app.domain + ',' + (app.name === 'FCM' ? 'real-ip' : 'fake-ip');
@@ -315,7 +377,8 @@ async function coreTest(binary, label, names) {
   fs.mkdirSync(directory, { recursive: true });
   const fx = await fixtures();
   const cfg = generate(names);
-  const expected = buckets(cfg).map(group => ({ parent: group.name, children: group.proxies, nodes: candidates(cfg, group) }));
+  const expected = buckets(cfg).map(group => ({ parent: group.name, children: group.proxies,
+    nodes: candidates(cfg, group), automatic: candidates(cfg, byName(cfg, group.proxies[0])) }));
   const ai = byName(cfg, 'AI');
   const aiCandidates = ai.use ? candidates(cfg, ai) : [];
   let child, logs = '';
@@ -362,7 +425,10 @@ async function coreTest(binary, label, names) {
       assert.equal(loaded[item.parent].type, 'Selector', item.parent);
       assert.deepEqual(sorted(loaded[item.parent].all), sorted([...item.children, ...item.nodes]), item.parent + ': core must expose url-test mode and actual provider nodes');
       assert.equal(loaded[item.children[0]].type, 'URLTest', item.children[0]);
-      assert.deepEqual(sorted(loaded[item.children[0]].all), sorted(item.nodes), item.children[0] + ': core provider candidates');
+      assert.deepEqual(sorted(loaded[item.children[0]].all), sorted(item.automatic), item.children[0] + ': core provider candidates');
+    }
+    for (const name of ['最低延迟', '故障转移']) {
+      assert.deepEqual(loaded[name].all, candidates(cfg, byName(cfg, name)), name + ': core provider candidates');
     }
     assert.deepEqual(sorted(loaded.AI.all), sorted([...ai.proxies, ...aiCandidates]), 'Core AI choices');
     assert.equal(loaded.AI.now, ai.proxies[0], 'Core AI initial choice');
@@ -396,6 +462,8 @@ async function main() {
     await coreTest(binary, 'all regions, rates and metacharacters', ['HK [a]+ 0.5x', 'TW 01', 'SG 01', 'JP 0.59x', 'US 2x', 'DE 01', 'UK 01', 'NL 01', 'Canada 01', 'NL 剩余流量']);
     await coreTest(binary, 'only Hong Kong; absent Japan, America and Netherlands', ['HK 01', 'NL 剩余流量']);
     await coreTest(binary, 'Japan without US', ['HK 01', 'JP 01']);
+    await coreTest(binary, 'mixed regional and unmatched rates', ['JP 1.2x', 'JP 1x', 'TW 01', '台北 高倍', 'Canada 0.5x', 'Canada 2x']);
+    await coreTest(binary, 'all costly without preferred regions', ['DE 1.5x', 'Canada 高倍']);
     await coreTest(binary, 'node/group name collisions', ['日本', '日本|最低延迟', '日本|负载均衡', '日本（分组）', 'US 2x']);
   }
   console.log(count + ' group behavior checks passed.');

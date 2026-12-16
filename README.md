@@ -14,29 +14,37 @@ https://raw.githubusercontent.com/ValoHalo/ConfigProcessScript/main/Script/mihom
 
 代理页顺序按常用业务、地区/倍率分组、底层组排列：`代理连接` → `AI` → `TELEGRAM` → `Discord` → `Twitter` → `DLsite` → `EHentai` → `Media` → `GOOGLE` → `PikPak` → `FCM` → 地区与倍率分组 → `直接连接` → `代理DNS`。地区与倍率分组仅保留“最低延迟”自动选项及具体节点；QUIC 由 Bettbox 自身开关控制，不再单独生成“代理QUIC”组。
 
-YouTube 和 Netflix 等视频服务共用“Media”分组；切换这个组即可一起更换出口，普通 Google 服务仍跟随“GOOGLE”。Google Drive 的文件下载和数据导出跟随“GOOGLE”，与网盘页面使用同一出口。Discord 附件上传跟随 Discord；Google 推送跟随 FCM，默认直连。
+## 自动选点
+
+全局、各地区和“其他节点”的“最低延迟”默认只选倍率不超过 1 倍的节点。没有数字标注的节点也可参与，名称含“高倍”的除外。组内只有高倍率节点时，自动选择会使用该组全部节点。手动选择始终保留全部候选。
+
+“故障转移”优先从香港、新加坡、日本、美国和台湾选择符合倍率要求的节点。若这五个地区只有高倍率节点，就在这五个地区内放宽倍率限制。若这些地区都没有节点，则沿用全局“最低延迟”的候选范围。
+
+“低倍率节点”收录不超过 0.5 倍的节点，“高倍率节点”收录超过 1 倍的节点。两组都在本组内自动测速。地区和倍率分组按需测速，节点提供器持续健康检查。倍率阈值和 60 毫秒的延迟容差在 `Rules/personal/settings.json` 的 `nodeGroups` 中设置。
+
+## 服务分流
+
+YouTube 和 Netflix 等视频服务共用“Media”分组。Google Drive 页面、文件下载和数据导出与其他 Google 服务共用“GOOGLE”。Discord 附件上传跟随 Discord。Google 推送跟随 FCM，默认直连。切换 FCM 出口后，推送域名仍通过直连 DNS 获取真实 IP。
+
+Hugging Face、Ollama、LM Studio、Comfy、AnythingLLM 和 Envato 等站点走“代理连接”。Bing、Cloudflare 验证页和 hCaptcha 也走“代理连接”。Twitter 的域名和 IP 分别由 `twitter` 和 `twitter_ip` 规则集匹配。旧的 `safe` 和 `download` 合并规则集已移除。
 
 OneDrive 和 Microsoft 不单独设组。商店首页和菜单（`storeedge.microsoft.com`）、已列出的微软登录入口和 OneDrive 文件主机都使用直连 DNS 和“直接连接”。文件主机列在 `Rules/personal/onedrive.list`，客户端和浏览器下载都适用。其他地址沿用通用规则，例如 `onedrive.live.com` 和 `skyapi.onedrive.live.com` 随“代理连接”；新的存储域名也按通用规则处理。
 
-卡巴斯基官网、My Kaspersky 账户页、登录和官网 API 使用“直接连接”，域名解析也走直连。域名清单在 `Rules/personal/extra-direct.list`。
+卡巴斯基官网、My Kaspersky 账户页、登录和官网 API，以及 Adobe 全系服务（Creative Cloud、Acrobat、登录与字体等）均使用“直接连接”和直连 DNS，域名清单见 `Rules/personal/extra-direct.list`。学术出版商与检索库直连清单见 `Rules/personal/academic-direct.list`。
 
 Steam 不单独设组：商店、登录与社区通过通用规则走“代理连接”，而 CM 连接管理与游戏内容下载 CDN（`steamcontent.com`、`steamserver.net`、`api.steampowered.com`、`clientconfig.akamai.steamstatic.com` 等）列在 `Rules/personal/extra-direct.list` 直连并使用直连 DNS，便于客户端自动匹配大陆就近下载节点。
 
-2026-11-25 从大陆 IPv4 出口实测能取得目标文件的下载主机列在 `Rules/personal/downloads.list`，按完整主机名匹配，连接和 DNS 都走“直接连接”。包括 Office 更新、Defender 病毒库、VS Code 和 Epic 安装包、Windows PowerShell 的 NuGet 提供程序，以及 WSL 使用的 Ubuntu 镜像。其余微软服务按通用规则分流。
+经大陆 IPv4 直连验证的下载主机列在 `Rules/personal/downloads.list`，按完整主机名匹配。范围包括 NVIDIA 驱动和 CUDA、Office 更新、Defender 病毒库、VS Code 和 Epic 安装包、PowerShell 的 NuGet 提供程序，以及 WSL 使用的 Ubuntu 镜像。
 
-Windows 联网检测域名 `dns.msftncsi.com` 使用直连 DNS，返回 Windows 检查的真实地址。本机证书缓存用到的 DigiCert 和 Sectigo 状态查询、吊销列表也按完整主机名直连，见 `Rules/personal/extra-direct.list`。
+Windows 联网检测、Windows 和 Apple 时间同步、DigiCert 和 Sectigo 证书状态查询及吊销列表按清单中的完整主机名直连。个人直连清单统一使用 `personal-direct` 获取真实 IP，走直连 DNS，并跳过域名嗅探。
 
-## 节点域名 DNS
+## DNS
 
-订阅提供的节点解析列表全部为已识别的国内公共 DNS 时，替换为以下直连 DoH：
+代理 DNS 使用 Cloudflare 和 Google 的 DoH，直连 DNS 使用阿里 DNS 和 DNSPod 的 DoH。默认关闭 HTTP/3 优先，通用附加解析器列表为空。
 
-- `https://odvr.nic.cz/doh#DIRECT`
-- `https://dns.digitale-gesellschaft.ch/dns-query#DIRECT`
-- `https://doh.applied-privacy.net/query#DIRECT`
+订阅的节点 DNS 列表全是已识别的国内公共 DNS 时，改用上述直连 DoH，通过“直接连接”查询。每条节点专用策略单独判断。境外 DNS、私有 DNS、混合列表和节点 hosts 映射沿用订阅原有的处理方式。只提供节点解析策略时，使用策略中的解析器作为默认节点 DNS。订阅没有提供节点 DNS 或匹配策略时，脚本不另行添加。
 
-原配置未提供节点 DNS 时不主动补充；匹配节点域名的私有 DNS 策略继续沿用。已有境外 DNS、私有 DNS 或混合列表保留原有处理方式，节点专用策略按各自列表判断。仅提供节点 DNS 策略时，沿用策略中的解析器作为内核要求的默认节点解析列表。普通直连 DNS 和通用 v.recipes 设置保持原样。
-
-三个端点已于 2026-11-01 在当前网络完成 IPv4 直连 DoH 查询及 TLS 证书校验；可达性随网络变化。替换列表位于 `src/personal-dns.js`，修改后运行 `npm run build` 生成发布脚本。
+修改脚本源码或个人设置后，运行 `npm run build` 生成发布脚本。
 
 ## 来源
 

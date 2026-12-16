@@ -90,13 +90,6 @@ const personalDnsCommonDnsList = [
   'doh.applied-privacy.net',
 ];
 
-// Used only when an existing node resolver list contains domestic public DNS exclusively.
-const personalDnsNodeDirectResolvers = [
-  'https://odvr.nic.cz/doh#DIRECT',
-  'https://dns.digitale-gesellschaft.ch/dns-query#DIRECT',
-  'https://doh.applied-privacy.net/query#DIRECT',
-];
-
 // 展开 IPv6 后按地址比较，DNS 路径、参数及相似域名不参与公共解析器判定。
 function personalDnsNormalizeDnsHost(host) {
   host = host.toLowerCase().replace(/^\[|\]$/g, '');
@@ -352,7 +345,7 @@ function patchPersonalDns(originalSubscription, echConfig, settings = {}, groupN
     const source = values(addresses);
     if (source.length && source.every(personalDnsIsDomesticDns) && !source.some(localListener)) {
       replacedDomesticNodeDns = true;
-      return [...personalDnsNodeDirectResolvers];
+      return copy(dns['direct-nameserver']);
     }
     return sanitize(addresses, privateOnly);
   };

@@ -269,106 +269,6 @@
       "minEntries": 1,
       "maxShrinkRatio": 0.35
     },
-    "download": {
-      "behavior": "domain",
-      "steps": [
-        {
-          "op": "add",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.list",
-              "format": "text"
-            },
-            {
-              "file": "Rules/sources/download_domain.list",
-              "format": "text"
-            }
-          ]
-        }
-      ],
-      "add": [
-        "Rules/overrides/download.add.list"
-      ],
-      "remove": [
-        "Rules/overrides/download.remove.list"
-      ],
-      "minEntries": 1,
-      "maxShrinkRatio": 0.35
-    },
-    "safe": {
-      "behavior": "domain",
-      "steps": [
-        {
-          "op": "add",
-          "sources": [
-            {
-              "file": "Rules/sources/safe_domain.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance.list",
-              "format": "text"
-            }
-          ]
-        },
-        {
-          "op": "prune-covered",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-finance@cn.list",
-              "format": "text"
-            }
-          ]
-        },
-        {
-          "op": "add",
-          "sources": [
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stripe.list",
-              "format": "text"
-            },
-            {
-              "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.list",
-              "format": "text"
-            }
-          ]
-        },
-        {
-          "op": "prune-covered",
-          "sources": [
-            {
-              "entries": [
-                "+.cn"
-              ]
-            }
-          ]
-        }
-      ],
-      "add": [
-        "Rules/overrides/safe.add.list"
-      ],
-      "remove": [
-        "Rules/overrides/safe.remove.list"
-      ],
-      "minEntries": 1,
-      "maxShrinkRatio": 0.35
-    },
     "google": {
       "behavior": "domain",
       "steps": [
@@ -584,7 +484,7 @@
       "minEntries": 1,
       "maxShrinkRatio": 0.35
     },
-    "safe_ip": {
+    "twitter_ip": {
       "behavior": "ipcidr",
       "steps": [
         {
@@ -598,10 +498,10 @@
         }
       ],
       "add": [
-        "Rules/overrides/safe_ip.add.list"
+        "Rules/overrides/twitter_ip.add.list"
       ],
       "remove": [
-        "Rules/overrides/safe_ip.remove.list"
+        "Rules/overrides/twitter_ip.remove.list"
       ],
       "minEntries": 1,
       "maxShrinkRatio": 0.35

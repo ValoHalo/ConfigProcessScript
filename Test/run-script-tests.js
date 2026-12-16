@@ -54,8 +54,9 @@ async function main() {
   });
   test('Personal additions preserve generic group behavior and connection settings', () => {
     const behavior = group => Object.fromEntries(Object.entries(group).filter(([key]) => !['icon', 'hidden'].includes(key)));
-    for (const name of ['直接连接', '最低延迟', '故障转移']) assert.deepEqual(behavior(current['proxy-groups'].find(g => g.name === name)), behavior(base['proxy-groups'].find(g => g.name === name)));
-    for (const key of ['proxies', 'sniffer', 'profile', 'experimental', 'ipv6', 'tcp-concurrent', 'unified-delay', 'keep-alive-interval']) assert.deepEqual(current[key], base[key]);
+    const direct = cfg => behavior(cfg['proxy-groups'].find(g => g.name === '直接连接'));
+    assert.deepEqual(direct(current), direct(base));
+    for (const key of ['proxies', 'profile', 'experimental', 'ipv6', 'tcp-concurrent', 'unified-delay', 'keep-alive-interval']) assert.deepEqual(current[key], base[key]);
     assert.equal(current['sub-rules'], undefined);
     assert.deepEqual(current['proxy-providers'], base['proxy-providers']);
   });
@@ -76,7 +77,9 @@ async function main() {
       assert(index < current.rules.indexOf('RULE-SET,google,GOOGLE'), id + ': service routing must precede Google parent domains');
       assert(index < current.rules.indexOf('RULE-SET,proxy@direct,直接连接'), id + ': service routing must precede general direct exceptions');
     }
-    assert(current.rules.includes('RULE-SET,safe_ip,Twitter'));
+    assert(current.rules.includes('RULE-SET,twitter_ip,Twitter'));
+    assert.equal(current['rule-providers'].twitter_ip.behavior, 'ipcidr');
+    assert(!current['proxy-groups'].some(group => /Google Drive/i.test(group.name)));
   });
   test('Steam CM and download CDN stay direct while store and community fall back to proxy', () => {
     assert(!current['proxy-groups'].some(group => group.name === 'Steam'));
@@ -90,7 +93,7 @@ async function main() {
     for (const name of ['Steam', 'Apple', 'Meta', 'Line', '下载相关', '风控安全', '代理QUIC', 'Netflix', 'YouTube', 'Microsoft', 'OneDrive']) {
       assert(!current['proxy-groups'].some(group => group.name === name), name + ': retired group must not exist');
     }
-    for (const id of ['steam', 'apple', 'meta', 'line', 'download', 'safe', 'facebook_ip', 'microsoft', 'netflix']) {
+    for (const id of ['steam', 'apple', 'meta', 'line', 'download', 'safe', 'safe_ip', 'facebook_ip', 'microsoft', 'netflix']) {
       assert.equal(current['rule-providers'][id], undefined, id + ': retired provider must not be registered');
     }
     assert(current.rules.includes('RULE-SET,youtube,Media'));
@@ -147,8 +150,10 @@ async function main() {
   });
   test('DNS includes personal resolver choices without forcing an unrelated ECS subnet', () => {
     for (const key of ['default-nameserver', 'direct-nameserver', 'prefer-h3', 'enhanced-mode', 'fake-ip-filter-mode']) assert.deepEqual(current.dns[key], base.dns[key]);
-    assert.deepEqual(current.dns.nameserver, [...base.dns.nameserver, 'https://v.recipes/dns-cn#代理DNS']);
-    assert(base.dns.nameserver.some(address => address.startsWith('https://cloudflare-dns.com/dns-query#代理DNS')));
+    assert.deepEqual(current.dns.nameserver, ['https://cloudflare-dns.com/dns-query#代理DNS', 'https://dns.google/dns-query#代理DNS']);
+    assert.equal(current.dns['prefer-h3'], false);
+    assert.equal(current.hosts['cn.bing.com'], undefined);
+    assert.equal(current.hosts['dns.quad9.net'], undefined);
     assert.deepEqual(current.hosts['cloudflare-dns.com'], ['1.1.1.1', '1.0.0.1', '2606:4700:4700::1111', '2606:4700:4700::1001']);
     assert(current.dns['nameserver-policy']['rule-set:ai'].every(s => s.includes('#AI')));
     assert(current.dns['nameserver-policy']['rule-set:dlsite'].every(s => s.includes('#DLsite')));
@@ -159,21 +164,28 @@ async function main() {
     assert(policyKeys.indexOf('rule-set:personal-direct') < policyKeys.indexOf('rule-set:dlsite'));
     assert(policyKeys.indexOf('rule-set:dlsite') < policyKeys.findIndex(k => k.includes('proxy-lite')));
   });
-  test('The selected general resolver is always active and service DNS remains isolated', () => {
-    const general = 'https://v.recipes/dns-cn#代理DNS';
+  test('An empty general list leaves proxy resolvers alone and optional additions stay outside service DNS', () => {
     for (const output of [current, evaluate(code, input, { DNS跟随服务: false })]) {
-      assert(output.dns.nameserver.includes(general));
+      assert.deepEqual(output.dns.nameserver, base.dns.nameserver);
+      assert.doesNotMatch(JSON.stringify(output.dns), /v\.recipes|quad9\.net/);
       for (const [key, addresses] of Object.entries(output.dns['nameserver-policy'])) {
-        if (addresses.some(address => address.includes('#代理DNS'))) assert(addresses.includes(general), key);
+        if (addresses.some(address => address.includes('#代理DNS'))) assert.deepEqual(addresses, base.dns.nameserver, key);
       }
-      assert(!(output.dns['proxy-server-nameserver'] || []).some(address => address.includes('v.recipes')));
     }
+    const general = 'https://extra.example.net/dns-query#代理DNS';
+    const extra = evaluate(code + '\npersonalSettings.dns.general = [' + JSON.stringify(general) + '];', input);
+    assert.deepEqual(extra.dns.nameserver, [...base.dns.nameserver, general]);
+    assert.deepEqual(extra.dns['nameserver-policy']['rule-set:proxy-lite'], extra.dns.nameserver);
     for (const id of ['ai', 'dlsite', 'youtube', 'ehentai']) {
-      assert(!current.dns['nameserver-policy']['rule-set:' + id].includes(general), id);
+      assert(!extra.dns['nameserver-policy']['rule-set:' + id].includes(general), id);
     }
-    const context = vm.createContext({});
-    vm.runInContext(code + '\noptions = ruleOptionsEnable;', context);
-    assert(!Object.keys(context.options).some(name => /兼容|recipes/i.test(name)));
+  });
+  test('Sniffer skips personal-direct exactly when the inline provider exists', () => {
+    assert.deepEqual(current.sniffer, { ...base.sniffer, 'skip-domain': [...base.sniffer['skip-domain'], 'rule-set:personal-direct'] });
+    const off = evaluate(code + '\npersonalSettings.dns.directRules = false;', input);
+    assert.equal(off['rule-providers']['personal-direct'], undefined);
+    assert.deepEqual(off.sniffer, base.sniffer);
+    validateProviderReferences(off);
   });
   test('Verified download hosts use exact personal direct DNS rules', () => {
     const direct = current['rule-providers']['personal-direct'].payload;
@@ -186,6 +198,14 @@ async function main() {
     assert(filters.indexOf('RULE-SET,ads,fake-ip') < filters.indexOf('RULE-SET,personal-direct,real-ip'));
     assert(direct.includes('officecdn.microsoft.com') && !direct.includes('+.officecdn.microsoft.com'));
     assert(!direct.includes('globalcdn.nuget.org'));
+    for (const domain of ['download.nvidia.com', 'cn.download.nvidia.com', 'international.download.nvidia.com',
+      'st.dl.pinyuncloud.com', 'steampipe-kr.akamaized.net', 'steampipe-partner.akamaized.net',
+      'time.windows.com', 'time.apple.com', 'msftconnecttest.com', 'ipv6.msftconnecttest.com']) {
+      assert(current.rules.includes('DOMAIN,' + domain + ',直接连接'), domain);
+      assert(direct.includes(domain) && !direct.includes('+.' + domain), domain);
+    }
+    for (const domain of ['assets1.xboxlive.com', 'xvcf1.xboxlive.com']) assert(!direct.includes(domain));
+    assert.deepEqual(current.dns['nameserver-policy']['rule-set:personal-direct'], current.dns['direct-nameserver']);
     assert.equal(current['rule-providers']['personal-download'], undefined);
   });
   test('Subscription node ECS stays intact and the upstream ECS mode is opt-in', () => {
@@ -194,8 +214,8 @@ async function main() {
     assert(evaluate(code, custom).dns['proxy-server-nameserver'][0].includes('ecs=192.0.2.0/24&ecs-override=true'));
     const legacy = evaluate(code.replace('"ecsMode": "resolver-default"', '"ecsMode": "upstream"'), input);
     assert.deepEqual(legacy.dns.nameserver.map(address => address.replace(/&ecs=[^&]+/g, '').replace(/&ecs-override=[^&]+/g, '')), current.dns.nameserver);
-    assert(legacy.dns.nameserver.filter(address => /dns\.google|dns\.quad9\.net/.test(address)).every(address => address.includes('&ecs=')));
-    assert(legacy.dns.nameserver.filter(address => /cloudflare-dns\.com|v\.recipes/.test(address)).every(address => !address.includes('ecs=')));
+    assert(legacy.dns.nameserver.find(address => address.includes('dns.google')).includes('&ecs=8.8.8.8/24'));
+    assert(!legacy.dns.nameserver.find(address => address.includes('cloudflare-dns.com')).includes('ecs='));
   });
   test('Published script replaces domestic-only node DNS and leaves missing node DNS absent', () => {
     assert(!Object.hasOwn(current.dns, 'proxy-server-nameserver'));
@@ -203,9 +223,8 @@ async function main() {
     custom.dns = { 'proxy-server-nameserver': ['223.5.5.5', 'https://doh.pub/dns-query'] };
     const output = evaluate(code, custom);
     assert.deepEqual(output.dns['proxy-server-nameserver'], [
-      'https://odvr.nic.cz/doh#DIRECT',
-      'https://dns.digitale-gesellschaft.ch/dns-query#DIRECT',
-      'https://doh.applied-privacy.net/query#DIRECT',
+      'https://dns.alidns.com/dns-query#直接连接',
+      'https://doh.pub/dns-query#直接连接&h3=false',
     ]);
     assert.deepEqual(output.dns['direct-nameserver'], current.dns['direct-nameserver']);
     assert.equal(output.dns['prefer-h3'], false);
@@ -221,11 +240,41 @@ async function main() {
   });
   const dir = fs.mkdtempSync(path.join(root, '.test-runtime/build-'));
   for (const file of ['src', 'config', 'Rules/personal']) fs.cpSync(path.join(root, file), path.join(dir, file), { recursive: true });
+  test('Build rejects invalid thresholds and applies custom rates and latency tolerance', () => {
+    const file = path.join(dir, 'Rules/personal/settings.json');
+    const original = fs.readFileSync(file, 'utf8');
+    const settings = JSON.parse(original);
+    assert.deepEqual(settings.nodeGroups, { maxAutoRate: 1, lowRateMax: 0.5, urlTestTolerance: 60 });
+    assert.deepEqual(settings.dns.general, []);
+    const save = nodeGroups => fs.writeFileSync(file, JSON.stringify({ ...settings, nodeGroups }));
+    try {
+      save(undefined);
+      assert.throws(() => generate(dir), /nodeGroups.maxAutoRate/);
+      for (const [key, invalid] of Object.entries({
+        maxAutoRate: [0, -1, null, '1'], lowRateMax: [-1, 1.1, null, '0.5'], urlTestTolerance: [-1, 1.1, 65536, null, '60'],
+      })) {
+        for (const value of invalid) {
+          save({ ...settings.nodeGroups, [key]: value });
+          assert.throws(() => generate(dir), new RegExp('nodeGroups[.]' + key));
+        }
+      }
+      save({ maxAutoRate: 0.75, lowRateMax: 0.25, urlTestTolerance: 42 });
+      const custom = fixture();
+      const names = ['HK 0.25x', 'HK 0.5x', 'HK 0.75x', 'HK 1x'];
+      custom.proxies.forEach((proxy, i) => { proxy.name = names[i]; });
+      const groups = evaluate(generate(dir), custom)['proxy-groups'];
+      for (const group of groups.filter(group => group.type === 'url-test')) assert.equal(group.tolerance, 42);
+      const matched = label => names.filter(name => new RegExp(groups.find(group => group.name === label).filter).test(name));
+      for (const label of ['最低延迟', '故障转移', '香港|最低延迟']) assert.deepEqual(matched(label), names.slice(0, 3));
+      assert.deepEqual(matched('低倍率节点'), [names[0]]);
+      assert.deepEqual(matched('高倍率节点'), [names[3]]);
+    } finally { fs.writeFileSync(file, original); }
+  });
   test('Publication derives every active provider from this repository manifest', () => {
     fs.writeFileSync(path.join(dir, 'config/project.json'), JSON.stringify({ repository: 'example/config', branch: 'main' }));
     const published = evaluate(generate(dir), input);
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'config/rule-sources.json'), 'utf8'));
-    const retired = new Set(['download', 'safe', 'steam', 'apple', 'meta', 'line', 'facebook_ip']);
+    const retired = new Set(['steam', 'apple', 'meta', 'line', 'facebook_ip']);
     const httpProviders = Object.entries(published['rule-providers']).filter(([, provider]) => provider.type === 'http');
     assert.deepEqual(httpProviders.map(([id]) => id).sort(), Object.keys(manifest.rulesets).filter(id => !manifest.rulesets[id].publishOnly && !retired.has(id)).sort());
     for (const [id, provider] of httpProviders) {
@@ -246,7 +295,7 @@ async function main() {
     const file = path.join(dir, 'config/rule-sources.json');
     const originalManifest = fs.readFileSync(file, 'utf8');
     try {
-      for (const id of ['telegram_ip', 'dnsmasq-china-lite', 'dlsite']) {
+      for (const id of ['telegram_ip', 'dnsmasq-china-lite', 'dlsite', 'twitter_ip']) {
         const manifest = JSON.parse(originalManifest);
         delete manifest.rulesets[id];
         fs.writeFileSync(file, JSON.stringify(manifest));
@@ -278,16 +327,19 @@ async function main() {
     } finally { fs.writeFileSync(file, originalProject); }
   });
   const QuickJS = await getQuickJS();
+  const mixed = fixture();
+  mixed.proxies.forEach((proxy, i) => { proxy.name = ['TW 0.5x', 'US 1.2x', 'JP 高倍', 'US 1x'][i]; });
+  mixed.dns = { 'proxy-server-nameserver': ['223.5.5.5'] };
   for (const options of [{}, { OneDrive: false }, { DLsite: false }, { AI固定出口: false }, { Microsoft: false }, { DNS跟随服务: false }]) {
     const ctx = QuickJS.newContext();
     try {
-      const result = ctx.evalCode(code + '\nObject.assign(ruleOptionsEnable,' + JSON.stringify(options) + ');\nJSON.stringify(main(' + JSON.stringify(input) + '));');
+      const result = ctx.evalCode(code + '\nObject.assign(ruleOptionsEnable,' + JSON.stringify(options) + ');\nJSON.stringify(' + JSON.stringify([input, mixed]) + '.map(main));');
       if (result.error) { const error = ctx.dump(result.error); result.error.dispose(); throw new Error(JSON.stringify(error)); }
       const output = JSON.parse(ctx.dump(result.value)); result.value.dispose();
-      assert.deepEqual(output, evaluate(code, input, options)); count++;
+      assert.deepEqual(output, [input, mixed].map(item => evaluate(code, item, options))); count += output.length;
     } finally { ctx.dispose(); }
   }
-  console.log('Script/build checks: ' + count + ' passed (including 6 Node/QuickJS comparisons).');
+  console.log('Script/build checks: ' + count + ' passed (including 12 Node/QuickJS comparisons).');
 }
 fs.mkdirSync(path.join(root, '.test-runtime'), { recursive: true });
 main().catch(error => { console.error(error.stack); process.exitCode = 1; });

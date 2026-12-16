@@ -19,11 +19,14 @@ DOMAIN,download.visualstudio.microsoft.com
 DOMAIN,download.sysinternals.com
 DOMAIN,live.sysinternals.com
 
-# Epic 安装包；NVIDIA CUDA 软件包及其大陆下载地址
+# Epic 安装包、NVIDIA CUDA 软件包和驱动下载
 DOMAIN,download.epicgames.com
 DOMAIN,epicgames-download1.akamaized.net
 DOMAIN,developer.download.nvidia.com
 DOMAIN,developer.download.nvidia.cn
+DOMAIN,download.nvidia.com
+DOMAIN,cn.download.nvidia.com
+DOMAIN,international.download.nvidia.com
 
 # Windows PowerShell 获取 NuGet 提供程序，以及 WSL 安装 Ubuntu 使用的镜像
 # https://learn.microsoft.com/powershell/gallery/how-to/getting-support/troubleshooting-cmdlets

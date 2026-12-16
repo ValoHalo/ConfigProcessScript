@@ -15,6 +15,12 @@ DOMAIN,api.steampowered.com
 DOMAIN,clientconfig.akamai.steamstatic.com
 DOMAIN,steampipe.akamaized.net
 DOMAIN,steamcdn-a.akamaihd.net
+DOMAIN,st.dl.pinyuncloud.com
+DOMAIN,steampipe-kr.akamaized.net
+DOMAIN,steampipe-partner.akamaized.net
+# 系统时间同步
+DOMAIN,time.windows.com
+DOMAIN,time.apple.com
 # 卡巴斯基更新及安全网络服务；后缀规则包含全部子域名。
 # https://support.kaspersky.com/ksc/15.1/settings/server/6105
 DOMAIN-SUFFIX,kaspersky.com
@@ -62,3 +68,33 @@ DOMAIN-SUFFIX,kaspersky.ua
 DOMAIN,kas.pr
 DOMAIN-SUFFIX,securelist.com
 DOMAIN-SUFFIX,kasperskyesimstore.com
+# Adobe 全系服务（Creative Cloud、Acrobat、字体、登录与更新）无条件直连。
+DOMAIN-SUFFIX,adobe.com
+DOMAIN-SUFFIX,adobe.io
+DOMAIN-SUFFIX,acrobat.com
+DOMAIN-SUFFIX,adobeaemcloud.com
+DOMAIN-SUFFIX,adobeaemcloud.net
+DOMAIN-SUFFIX,adobecc.com
+DOMAIN-SUFFIX,adobecce.com
+DOMAIN-SUFFIX,adobeccstatic.com
+DOMAIN-SUFFIX,adobecontent.io
+DOMAIN-SUFFIX,adobedc.net
+DOMAIN-SUFFIX,adobedtm.com
+DOMAIN-SUFFIX,adobeereg.com
+DOMAIN-SUFFIX,adobeexchange.com
+DOMAIN-SUFFIX,adobelogin.com
+DOMAIN-SUFFIX,adobeoobe.com
+DOMAIN-SUFFIX,adobesc.com
+DOMAIN-SUFFIX,adobesign.com
+DOMAIN-SUFFIX,adobesigncdn.com
+DOMAIN-SUFFIX,adobespark.com
+DOMAIN-SUFFIX,adobess.com
+DOMAIN-SUFFIX,adobestock.com
+DOMAIN-SUFFIX,adobetag.com
+DOMAIN-SUFFIX,adobetarget.com
+DOMAIN-SUFFIX,adobexdplatform.com
+DOMAIN-SUFFIX,assetsadobe.com
+DOMAIN-SUFFIX,behance.net
+DOMAIN-SUFFIX,creativecloud.com
+DOMAIN-SUFFIX,typekit.com
+DOMAIN-SUFFIX,typekit.net

@@ -1,1 +1,14 @@
 # Remove whole covered entries; use an earlier route for exceptions inside broader rules.
++.huggingface.co
++.hf.co
++.hf.space
++.ollama.com
++.lmstudio.ai
++.comfy.org
++.comfyci.org
++.comfyregistry.org
++.anythingllm.com
++.themeforest.net
++.envato.com
++.envato-static.com
++.envatousercontent.com

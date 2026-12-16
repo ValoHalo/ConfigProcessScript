@@ -25,6 +25,10 @@ async function runCase(binary, options, mode) {
   const api = loadScript('Script/mihomoScript.js');
   Object.assign(api.ruleOptionsEnable, options);
   const cfg = api.main(fx.subscription());
+  assert.equal(cfg.hosts['cn.bing.com'], undefined);
+  assert.equal(cfg['rule-providers'].twitter_ip.behavior, 'ipcidr');
+  for (const id of ['safe', 'download', 'safe_ip']) assert.equal(cfg['rule-providers'][id], undefined);
+  cfg['proxy-providers']['节点']['health-check'].enable = false;
   if (mode === 'ip') {
     // Observe the direct group on a public IP without sending any packets to it.
     const relay = { ...fx.subscription().proxies[0], name: 'Direct IP test relay' };
@@ -98,7 +102,7 @@ async function runCase(binary, options, mode) {
       try { await control('/version'); ready = true; break; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
     }
     if (!ready) throw new Error('Mihomo did not start: ' + logs.slice(-1500));
-    for (const [group, node] of Object.entries({ 代理连接: 'US 01', GOOGLE: '代理连接', AI: 'US 01', Media: 'JP 01' })) {
+    for (const [group, node] of Object.entries({ 代理连接: 'US 01', GOOGLE: 'HK 01', AI: 'US 02', Media: 'JP 01' })) {
       await control('/proxies/' + encodeURIComponent(group), 'PUT', { name: node });
     }
     // Providers initialize asynchronously; require the complete set before requests.
@@ -109,6 +113,10 @@ async function runCase(binary, options, mode) {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     assert(Object.keys(sources).every(id => providers[id]?.ruleCount > 0), 'All generated MRS sets must decode');
+    const manifest = JSON.parse(fs.readFileSync('Rules/generated/manifest.json', 'utf8'));
+    for (const id of ['ai', 'proxy-lite', 'proxy@direct', 'twitter_ip']) {
+      assert.equal(providers[id].ruleCount, manifest.rulesets[id].count, id + ': compiled and published counts differ');
+    }
     for (const item of cases) {
       const target = item.domain || item.ip;
       let request, response;

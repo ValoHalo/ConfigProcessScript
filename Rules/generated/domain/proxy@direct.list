@@ -69,9 +69,6 @@
 +.clientflow.apple.com
 +.clientflow.apple.com.akadns.net
 +.cn-smp-paymentservices.apple.com
-+.cn.bing.com
-+.cn.bing.net
-+.cn.mm.bing.net
 +.configuration.apple.com
 +.configuration.apple.com.akadns.net
 +.crl.apple.com
@@ -110,7 +107,6 @@
 +.guzzoni-apple-com.v.aaplimg.com
 +.guzzoni.apple.com
 +.guzzoni.smoot.apple.com
-+.hcaptcha.com
 +.iadsdk.apple.com
 +.images.apple.com.edgekey.net.globalredir.akadns.net
 +.init-kt.apple.com
@@ -157,7 +153,6 @@
 +.probe.siri.apple.com
 +.prod-support.apple-support.akadns.net
 +.publicassets.cdn-apple.com
-+.r.bing.com
 +.s.mzstatic.com
 +.seed-sequoia.siri.apple.com
 +.seed-swallow.siri.apple.com
@@ -187,7 +182,6 @@
 +.swscan-cdn.apple.com.akadns.net
 +.swscan.apple.com
 +.sylvan.apple.com
-+.th.bing.com
 +.tj-pod1-smp-device.apple.com
 +.updates-http.cdn-apple.com
 +.updates-http.cdn-apple.com.akadns.net
@@ -217,11 +211,9 @@ azuremigratetest.download.prss.microsoft.com
 azurestackhub.download.prss.microsoft.com
 azurestackhubuat.download.prss.microsoft.com
 b.c2r.ts.cdn.office.net
-bj1.api.bing.com
 cbdstest.download.prss.microsoft.com
 cdn-cn.apple-mapkit.com
 certs-lb.apple.com.akadns.net
-challenges.cloudflare.com
 cl2-cdn.origin-apple.com.akadns.net
 cn.windowssearch.com
 collaborate.download.prss.microsoft.com
