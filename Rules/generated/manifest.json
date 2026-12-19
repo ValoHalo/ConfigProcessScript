@@ -237,7 +237,7 @@
         {
           "url": "https://static-file-global.353355.xyz/rules/cn-additional-list-clash.yaml",
           "format": "yaml",
-          "sha256": "fc3a11acc6014cc52aa0ad5d65b6c2879a1a3e6c545028178add10e3ffa6d072",
+          "sha256": "e10eb1b35bf9a4ed86a0c0fa5b77f2a0a1674111f57db68c36fb363daefa2e9e",
           "count": 44611
         },
         {
@@ -451,13 +451,13 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list",
           "format": "text",
-          "sha256": "d32eca4f3080c4255bd8241d4f3912ed6b045f35de92e27a25c5dcf4a2bbdfe3",
+          "sha256": "5d01c53439fa8ec91473263120596f6d1d1d81bf8578874f800e9254391a4e1b",
           "count": 241
         },
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.list",
           "format": "text",
-          "sha256": "811bbd4b6fd66c3f426600a6c808f89c9b205e71ee874c5212d35872ea8a8750",
+          "sha256": "94b80586dd31b809c6cb502db6de08f96d187257082e2abdbd28c0ed5bc8fdd4",
           "count": 133
         }
       ],
@@ -503,7 +503,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.list",
           "format": "text",
-          "sha256": "d6eb6566584de12be3e3a956fd7117690087d9d9df6c6c26c2ef0a0ff7d2e5b4",
+          "sha256": "aeedc412ca334016abc70c418a1c764516a164931e65f5a02226da93b0b83429",
           "count": 1675
         }
       ],
@@ -565,7 +565,7 @@
         {
           "url": "https://static-file-global.353355.xyz/rules/cn-additional-list-clash.yaml",
           "format": "yaml",
-          "sha256": "fc3a11acc6014cc52aa0ad5d65b6c2879a1a3e6c545028178add10e3ffa6d072",
+          "sha256": "e10eb1b35bf9a4ed86a0c0fa5b77f2a0a1674111f57db68c36fb363daefa2e9e",
           "count": 44611
         },
         {
@@ -758,8 +758,8 @@
         {
           "url": "https://gaoyifan.github.io/china-operator-ip/china46.txt",
           "format": "text",
-          "sha256": "72dc7f8eacd49711514dd07ee5a2b3899e097e94c840c51216b02a1c2b3b4ee3",
-          "count": 5452
+          "sha256": "c3a3f83f0c3b2da9118fb582297a43b1ae675f37a30320695736494217d8a7cc",
+          "count": 5438
         },
         {
           "url": "https://ispip.clang.cn/all_cn_ipv46.txt",
@@ -788,19 +788,19 @@
         {
           "url": "https://raw.githubusercontent.com/xingpingcn/enhanced-FaaS-in-China/main/Cf.json",
           "format": "faas-ip",
-          "sha256": "30eaaf733c20574c51428fff0a37736308cd08feb2994aad7273833baaf1bcdb",
+          "sha256": "ad016eb9d00198b2a5301631197ccbea4f7b3a15a7d316bb2e1411ef48ce0eff",
           "count": 10
         },
         {
           "url": "https://raw.githubusercontent.com/xingpingcn/enhanced-FaaS-in-China/main/Netlify.json",
           "format": "faas-ip",
-          "sha256": "b7e55053eb5782b19e9302975c2ffa73493b5c898fe83962fe8bba06ccfea569",
+          "sha256": "5ec4b61f2962888b108c6af3a93ed35b7c9433a8f15b5f27cc899c9a115a2f24",
           "count": 5
         },
         {
           "url": "https://raw.githubusercontent.com/xingpingcn/enhanced-FaaS-in-China/main/Vercel.json",
           "format": "faas-ip",
-          "sha256": "347ae36878009a5aaa52744c83e8df2a9e0631eda9573a21e732e77257e7ecc1",
+          "sha256": "f7cbb1f731b077ba21c9db6e772ca03fad7561307adb395e8c4af7c57f3fd5bc",
           "count": 4
         }
       ],
@@ -820,11 +820,11 @@
       ],
       "output": {
         "path": "ipcidr/direct_ip.list",
-        "sha256": "ce5a361568f3ff2831c51b0727dfd5fd4e8397f9a0cad4f6a62200ae2dd3c067"
+        "sha256": "fe71ba2c1487855695d2147584588419fa727cefba3f4f08d62a16a18a04c258"
       },
       "mrs": {
         "path": "ipcidr/direct_ip.mrs",
-        "sha256": "00258b2fd9386533768d29759f4ec8e88052f9b3664f136acb0a6a575d1e4bd3"
+        "sha256": "2fa70d9b54ba4af20cf657b867a0c5104c2c8789c4efec5f0b0d625eb156dc84"
       }
     },
     "discord": {
@@ -1055,7 +1055,7 @@
         {
           "url": "https://static-file-global.353355.xyz/rules/cn-additional-list-clash.yaml",
           "format": "yaml",
-          "sha256": "fc3a11acc6014cc52aa0ad5d65b6c2879a1a3e6c545028178add10e3ffa6d072",
+          "sha256": "e10eb1b35bf9a4ed86a0c0fa5b77f2a0a1674111f57db68c36fb363daefa2e9e",
           "count": 44611
         },
         {
@@ -1218,7 +1218,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list",
           "format": "text",
-          "sha256": "27a7a524e08ddb46feb7f635ff7af14321bcf3bb25e02772169f04257a2918be",
+          "sha256": "cf7a2e5eb34149b18b934e44794a03357a0b1bd5bf92d7eeafa2db638ffd5efb",
           "count": 1088
         },
         {
@@ -1421,7 +1421,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media.list",
           "format": "text",
-          "sha256": "dbfbe36cb1dce6bc54f1ad485248639308eff8535afe3d842a7bb5cbf4d048f9",
+          "sha256": "e6b6aaceaf9ea25d806dc9ffe6f782f834b4676dc63f58038e033810d01f59c6",
           "count": 1598
         },
         {
@@ -1439,7 +1439,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media-cn.list",
           "format": "text",
-          "sha256": "0d0ad46f0d3faf6ed413f9778ce686aea7722416d074cb4282539c00e5c967a4",
+          "sha256": "0eed645425a7e6a7a26862e4b27a2d8ef27077441b05d93b8c91a2b13980787d",
           "count": 464
         },
         {
@@ -1537,7 +1537,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.list",
           "format": "text",
-          "sha256": "59b4795cfd05e0f54283fb71af61495780c0ff9b88b8707e6b4126038d158717",
+          "sha256": "74179ba5e4ee123433b15bf1bf79cc5bd2fe430581ed045851b2a77826bb06df",
           "count": 557
         }
       ],
@@ -1583,7 +1583,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.list",
           "format": "text",
-          "sha256": "5235ab92b089a820cd95d464a21ca5020586e23aaaccbe5d38b5b54b74032bde",
+          "sha256": "ab7e6207953a179375d4df98c37cd50b59765ee2ff7a8a1796cd9456275c388e",
           "count": 760
         },
         {
@@ -1755,13 +1755,13 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list",
           "format": "text",
-          "sha256": "d32eca4f3080c4255bd8241d4f3912ed6b045f35de92e27a25c5dcf4a2bbdfe3",
+          "sha256": "5d01c53439fa8ec91473263120596f6d1d1d81bf8578874f800e9254391a4e1b",
           "count": 241
         },
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.list",
           "format": "text",
-          "sha256": "811bbd4b6fd66c3f426600a6c808f89c9b205e71ee874c5212d35872ea8a8750",
+          "sha256": "94b80586dd31b809c6cb502db6de08f96d187257082e2abdbd28c0ed5bc8fdd4",
           "count": 133
         },
         {
@@ -1773,7 +1773,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list",
           "format": "text",
-          "sha256": "27a7a524e08ddb46feb7f635ff7af14321bcf3bb25e02772169f04257a2918be",
+          "sha256": "cf7a2e5eb34149b18b934e44794a03357a0b1bd5bf92d7eeafa2db638ffd5efb",
           "count": 1088
         },
         {
@@ -1797,7 +1797,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media.list",
           "format": "text",
-          "sha256": "dbfbe36cb1dce6bc54f1ad485248639308eff8535afe3d842a7bb5cbf4d048f9",
+          "sha256": "e6b6aaceaf9ea25d806dc9ffe6f782f834b4676dc63f58038e033810d01f59c6",
           "count": 1598
         },
         {
@@ -1809,7 +1809,7 @@
         {
           "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media-cn.list",
           "format": "text",
-          "sha256": "0d0ad46f0d3faf6ed413f9778ce686aea7722416d074cb4282539c00e5c967a4",
+          "sha256": "0eed645425a7e6a7a26862e4b27a2d8ef27077441b05d93b8c91a2b13980787d",
           "count": 464
         }
       ],
